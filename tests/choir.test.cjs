@@ -126,3 +126,18 @@ test('wrong answers stay retryable, correct answers advance once, skips retain f
   const skip=setup();skip.run('skipQuestion()');assert.equal(skip.run('records[0].skipped'),true);assert.equal(skip.run('stats.correct'),0);assert.equal(skip.context.advanced,1);
   const solfege=setup('solfege');solfege.run("grade(['wrong','wrong','wrong','wrong'])");assert.ok(solfege.inputs.every(input=>!input.disabled));assert.equal(solfege.run('records.length'),0);solfege.inputs.forEach((input,i)=>input.value=['Do','Re','Mi','Fa'][i]);solfege.run("grade(['Do','Re','Mi','Fa'])");assert.equal(solfege.pending.length,1);
 });
+
+
+test('wrong-answer hints choose major/minor and sharp/flat methods without naming the tonic',()=>{
+  const source=read('music/app.js');
+  const code=source.slice(source.indexOf('  function keySignatureHint('),source.indexOf('  function grade('));
+  const hint=vm.runInNewContext(code+';keySignatureHint;');
+  assert.match(hint({kind:'major',key:{count:3}}),/往上一個音名找 Do/);
+  assert.match(hint({kind:'minor',key:{count:3}}),/往下一個音名找 La/);
+  assert.match(hint({kind:'major',key:{count:-3}}),/倒數第二個/);
+  assert.match(hint({kind:'minor',key:{count:-3}}),/往下數兩個音名/);
+  assert.doesNotMatch(hint({kind:'major',key:{count:-1}}),/F 大調/);
+  assert.doesNotMatch(hint({kind:'minor',key:{count:-1}}),/d 小調/);
+  for(const kind of ['major','minor'])for(const count of [-7,-1,0,1,7])assert.ok(hint({kind,key:{count}}).startsWith('提示'));
+  assert.equal(hint({kind:'notes'}),'');
+});

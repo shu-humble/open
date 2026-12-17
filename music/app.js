@@ -33,6 +33,7 @@
     $('kind-label').textContent=ENGLISH[q.kind];$('question-count').textContent=totalQuestions()?`${solfege?'小節':'題目'} ${records.length+1} / ${totalQuestions()}`:'練習';
     $('notation').hidden=audio;$('playback').hidden=!audio;$('prompt').textContent=q.prompt;$('answers').hidden=solfege;$('solfege-form').hidden=!solfege;
     $('confirm-solfege').hidden=!solfege;$('skip-button').disabled=false;$('feedback').className='feedback quiet';$('feedback').textContent=solfege?'依序填入四個唱名':'選擇答案';
+    $('retry-hint').hidden=true;$('retry-hint').textContent='';
     $('explanation').hidden=true;$('explanation').open=false;$('answers').classList.toggle('listening',audio);$('answers').replaceChildren();
     $('session-note').textContent=topic==='exam'?'音名 10 · 大調 8 · 小調 6 · 聽辨 9':solfege?'首調唱名，不提供起始音節。':'答對自動換題 · 答錯重試 · 可跳過 · 成績依首次作答';
     if(!audio)renderStaff(q);
@@ -76,11 +77,36 @@
     stats.correct+=Number(correct);
     save();score();
   }
+  function keySignatureHint(q){
+    if(!['major','minor'].includes(q.kind))return '';
+    const count=q.key.count;
+    if(count===0){
+      return q.kind==='major'
+        ? '提示｜沒有升降記號\n回想只用自然音的大調，依全、全、半、全、全、全、半找主音。'
+        : '提示｜沒有升降記號\n先找出同調號的大調，再從大調主音往下數兩個音名，找到關係小調。';
+    }
+    if(count>0){
+      return q.kind==='major'
+        ? '提示｜♯ 升記號・大調\n把最右邊的 ♯ 當作 Si，往上一個音名找 Do。\n檢查找到的音是否也在升記號名單內；若有，記得補上 ♯。'
+        : '提示｜♯ 升記號・小調\n把最右邊的 ♯ 當作 Si，往下一個音名找 La。\n檢查找到的音是否也在升記號名單內；若有，記得補上 ♯。';
+    }
+    if(count===-1){
+      return q.kind==='major'
+        ? '提示｜只有 1 個 ♭・大調\n這是特殊情況，不能使用「倒數第二個 ♭」。\n回想只把 Si 降低半音的大調音階，依全、全、半、全、全、全、半找主音。'
+        : '提示｜只有 1 個 ♭・小調\n先回想只有 Si♭ 的大調，再從大調主音往下數兩個音名。\n找到的音若在降記號名單內，記得補上 ♭。';
+    }
+    return q.kind==='major'
+      ? '提示｜♭ 降記號・大調\n找倒數第二個 ♭，該音連同 ♭ 就是大調主音。'
+      : '提示｜♭ 降記號・小調\n先用倒數第二個 ♭ 找同調號的大調，再從大調主音往下數兩個音名。\n找到的音若在降記號名單內，記得補上 ♭。';
+  }
   function grade(answers){
     if(graded)return;
     stopAudio();
     attempts.push([...answers]);
     const correct=C.isCorrect(question,answers);
+    const hint=correct?'':keySignatureHint(question);
+    $('retry-hint').textContent=hint;
+    $('retry-hint').hidden=!hint;
     $('feedback').className='feedback'+(correct?'':' error');
     $('feedback').textContent=correct?'✓ 正確，下一題…':'× 再試一次，或按跳過。';
     if(question.kind==='solfege'){

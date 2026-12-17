@@ -12,6 +12,7 @@
 @media(min-height:850px) and (min-width:721px){main{margin-top:45px}.notation,.playback{min-height:285px}.prompt{margin-bottom:30px}.answer{min-height:67px}}
 @media(max-width:720px){.topbar{gap:10px;padding:7px 10px;flex-wrap:wrap;min-height:61px}.home{width:30px}.home svg{width:25px}.topic-picker{font-size:15px;max-width:calc(100% - 54px);flex:1;padding-right:12px}.score{gap:12px;font-size:14px}.score output{min-width:35px}.score time{font-size:12px}.topbar>.icon-button{width:36px;min-height:40px;padding:8px}main{width:calc(100% - 20px);margin:16px auto}.exercise-top{padding:14px 16px 0;font-size:12px}.exercise-top h1{font-size:12px}.notation,.playback{min-height:205px}.notation{padding:0 10px}.prompt{font-size:23px;margin:0 12px 20px}.answers{padding:0 13px 18px;gap:5px}.answer{min-height:52px;font-size:20px;padding:6px 2px}.answers.listening{gap:7px}.answers.listening .answer{font-size:15px;min-height:57px;padding:10px 7px}.answer small{font-size:11px}.question-footer{padding:13px 16px;min-height:70px}.feedback{font-size:14px}.quiet{font-size:12px}.explanation{padding:0 16px 16px;font-size:13px}.solfege-fields{gap:8px;padding:0 16px 20px}.solfege-fields input{font-size:17px}.dialog-head{padding:12px 17px}.dialog-body{padding:17px}.dialog-actions{padding:13px 17px}.form-grid{gap:14px 10px}.field{font-size:13px}.field select{font-size:14px}.result{padding:20px 16px}.underbar{font-size:11px}.menu{margin-top:68px}.score{order:4;flex-basis:100%;margin:0;justify-content:center;min-height:24px}.score time{position:absolute;left:15px}.score output{min-width:55px}.topbar{row-gap:2px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.retry-hint{padding:14px 25px;border-top:1px solid var(--line);background:#fff8e7;color:#59431c;font-size:14px;line-height:1.8;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -25,7 +26,7 @@
 </defs></svg>
 <header class="topbar"><span class="home" aria-label="合唱複習"><svg aria-hidden="true"><use href="#i-note"/></svg></span><label class="sr-only" for="topic">練習項目</label><select class="topic-picker" id="topic"><option value="notes">音名 · 高／低音譜號</option><option value="major">大調調號</option><option value="minor">小調調號</option><option value="scales">音階聽辨</option><option value="chords">三和弦聽辨</option><option value="solfege">唱名書寫 · 16 小節</option><option value="exam">模擬測驗 · 33 題</option></select><div class="score" aria-label="作答成績"><time id="timer" hidden>00:00</time><output id="score-count" aria-label="首次答對題數／已完成題數">0 / 0</output><output id="score-percent" aria-label="正確率">0%</output></div><button id="menu-button" class="icon-button" aria-label="開啟選單" title="選單" type="button"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></header>
 <main>
-<section id="practice" aria-label="練習題目"><article class="exercise"><div class="exercise-top"><h1 id="kind-label">Note Names</h1><span id="question-count">練習</span></div><div id="notation" class="notation"></div><div id="playback" class="playback" hidden><button class="play" type="button" id="play-button" aria-label="播放題目"><svg aria-hidden="true"><use href="#i-play"/></svg></button><p class="phase" id="phase" aria-live="polite">先逐音，再一起播放</p></div><h2 id="prompt" class="prompt"></h2><div id="answers" class="answers" role="group" aria-label="答案選項"></div><form id="solfege-form" hidden><div class="solfege-fields" id="solfege-fields"></div></form><footer class="question-footer"><p id="feedback" class="feedback quiet" aria-live="polite">選擇答案</p><button id="confirm-solfege" class="primary" type="submit" form="solfege-form" hidden>確認</button><button id="skip-button" type="button">跳過</button></footer><details class="explanation" id="explanation" hidden><summary>解析</summary><p id="explanation-text"></p><div id="answer-notes"></div></details></article><div class="underbar"><span id="session-note"></span><button type="button" id="finish-button">結束練習</button></div></section>
+<section id="practice" aria-label="練習題目"><article class="exercise"><div class="exercise-top"><h1 id="kind-label">Note Names</h1><span id="question-count">練習</span></div><div id="notation" class="notation"></div><div id="playback" class="playback" hidden><button class="play" type="button" id="play-button" aria-label="播放題目"><svg aria-hidden="true"><use href="#i-play"/></svg></button><p class="phase" id="phase" aria-live="polite">先逐音，再一起播放</p></div><h2 id="prompt" class="prompt"></h2><div id="answers" class="answers" role="group" aria-label="答案選項"></div><form id="solfege-form" hidden><div class="solfege-fields" id="solfege-fields"></div></form><footer class="question-footer"><p id="feedback" class="feedback quiet" aria-live="polite">選擇答案</p><button id="confirm-solfege" class="primary" type="submit" form="solfege-form" hidden>確認</button><button id="skip-button" type="button">跳過</button></footer><aside id="retry-hint" class="retry-hint" aria-live="polite" hidden></aside><details class="explanation" id="explanation" hidden><summary>解析</summary><p id="explanation-text"></p><div id="answer-notes"></div></details></article><div class="underbar"><span id="session-note"></span><button type="button" id="finish-button">結束練習</button></div></section>
 <section id="results" class="result" aria-live="polite" hidden></section>
 <p id="storage-note" class="footnote" hidden>本機儲存不可用；本次作答不受影響。</p>
 </main>
@@ -168,6 +169,7 @@
     $('kind-label').textContent=ENGLISH[q.kind];$('question-count').textContent=totalQuestions()?`${solfege?'小節':'題目'} ${records.length+1} / ${totalQuestions()}`:'練習';
     $('notation').hidden=audio;$('playback').hidden=!audio;$('prompt').textContent=q.prompt;$('answers').hidden=solfege;$('solfege-form').hidden=!solfege;
     $('confirm-solfege').hidden=!solfege;$('skip-button').disabled=false;$('feedback').className='feedback quiet';$('feedback').textContent=solfege?'依序填入四個唱名':'選擇答案';
+    $('retry-hint').hidden=true;$('retry-hint').textContent='';
     $('explanation').hidden=true;$('explanation').open=false;$('answers').classList.toggle('listening',audio);$('answers').replaceChildren();
     $('session-note').textContent=topic==='exam'?'音名 10 · 大調 8 · 小調 6 · 聽辨 9':solfege?'首調唱名，不提供起始音節。':'答對自動換題 · 答錯重試 · 可跳過 · 成績依首次作答';
     if(!audio)renderStaff(q);
@@ -211,11 +213,36 @@
     stats.correct+=Number(correct);
     save();score();
   }
+  function keySignatureHint(q){
+    if(!['major','minor'].includes(q.kind))return '';
+    const count=q.key.count;
+    if(count===0){
+      return q.kind==='major'
+        ? '提示｜沒有升降記號\n回想只用自然音的大調，依全、全、半、全、全、全、半找主音。'
+        : '提示｜沒有升降記號\n先找出同調號的大調，再從大調主音往下數兩個音名，找到關係小調。';
+    }
+    if(count>0){
+      return q.kind==='major'
+        ? '提示｜♯ 升記號・大調\n把最右邊的 ♯ 當作 Si，往上一個音名找 Do。\n檢查找到的音是否也在升記號名單內；若有，記得補上 ♯。'
+        : '提示｜♯ 升記號・小調\n把最右邊的 ♯ 當作 Si，往下一個音名找 La。\n檢查找到的音是否也在升記號名單內；若有，記得補上 ♯。';
+    }
+    if(count===-1){
+      return q.kind==='major'
+        ? '提示｜只有 1 個 ♭・大調\n這是特殊情況，不能使用「倒數第二個 ♭」。\n回想只把 Si 降低半音的大調音階，依全、全、半、全、全、全、半找主音。'
+        : '提示｜只有 1 個 ♭・小調\n先回想只有 Si♭ 的大調，再從大調主音往下數兩個音名。\n找到的音若在降記號名單內，記得補上 ♭。';
+    }
+    return q.kind==='major'
+      ? '提示｜♭ 降記號・大調\n找倒數第二個 ♭，該音連同 ♭ 就是大調主音。'
+      : '提示｜♭ 降記號・小調\n先用倒數第二個 ♭ 找同調號的大調，再從大調主音往下數兩個音名。\n找到的音若在降記號名單內，記得補上 ♭。';
+  }
   function grade(answers){
     if(graded)return;
     stopAudio();
     attempts.push([...answers]);
     const correct=C.isCorrect(question,answers);
+    const hint=correct?'':keySignatureHint(question);
+    $('retry-hint').textContent=hint;
+    $('retry-hint').hidden=!hint;
     $('feedback').className='feedback'+(correct?'':' error');
     $('feedback').textContent=correct?'✓ 正確，下一題…':'× 再試一次，或按跳過。';
     if(question.kind==='solfege'){

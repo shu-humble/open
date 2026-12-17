@@ -13,6 +13,7 @@
 @media(max-width:720px){.topbar{gap:10px;padding:7px 10px;flex-wrap:wrap;min-height:61px}.home{width:30px}.home svg{width:25px}.topic-picker{font-size:15px;max-width:calc(100% - 54px);flex:1;padding-right:12px}.score{gap:12px;font-size:14px}.score output{min-width:35px}.score time{font-size:12px}.topbar>.icon-button{width:36px;min-height:40px;padding:8px}main{width:calc(100% - 20px);margin:16px auto}.exercise-top{padding:14px 16px 0;font-size:12px}.exercise-top h1{font-size:12px}.notation,.playback{min-height:205px}.notation{padding:0 10px}.prompt{font-size:23px;margin:0 12px 20px}.answers{padding:0 13px 18px;gap:5px}.answer{min-height:52px;font-size:20px;padding:6px 2px}.answers.listening{gap:7px}.answers.listening .answer{font-size:15px;min-height:57px;padding:10px 7px}.answer small{font-size:11px}.question-footer{padding:13px 16px;min-height:70px}.feedback{font-size:14px}.quiet{font-size:12px}.explanation{padding:0 16px 16px;font-size:13px}.solfege-fields{gap:8px;padding:0 16px 20px}.solfege-fields input{font-size:17px}.dialog-head{padding:12px 17px}.dialog-body{padding:17px}.dialog-actions{padding:13px 17px}.form-grid{gap:14px 10px}.field{font-size:13px}.field select{font-size:14px}.result{padding:20px 16px}.underbar{font-size:11px}.menu{margin-top:68px}.score{order:4;flex-basis:100%;margin:0;justify-content:center;min-height:24px}.score time{position:absolute;left:15px}.score output{min-width:55px}.topbar{row-gap:2px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .retry-hint{padding:14px 25px;border-top:1px solid var(--line);background:#fff8e7;color:#59431c;font-size:14px;line-height:1.8;white-space:pre-line}
+.bank-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.bank-group{border-bottom:1px solid var(--line);padding:10px 0}.bank-group summary{cursor:pointer;font-weight:600;padding:6px 0}.bank-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.bank-items .check{font-size:13px}.bank-group button{font-size:12px;margin:6px 6px 6px 0;padding:5px 10px;min-height:32px}#bank-dialog .field{margin-top:16px}@media(max-width:600px){.topbar{gap:8px}.score{gap:8px;font-size:14px}.topic-picker{font-size:14px;width:40%;}.bank-items{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -24,12 +25,13 @@
 <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></symbol>
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></symbol>
 </defs></svg>
-<header class="topbar"><span class="home" aria-label="合唱複習"><svg aria-hidden="true"><use href="#i-note"/></svg></span><label class="sr-only" for="topic">練習項目</label><select class="topic-picker" id="topic"><option value="notes">音名 · 高／低音譜號</option><option value="major">大調調號</option><option value="minor">小調調號</option><option value="scales">音階聽辨</option><option value="chords">三和弦聽辨</option><option value="solfege">唱名書寫 · 16 小節</option><option value="exam">模擬測驗 · 33 題</option></select><div class="score" aria-label="作答成績"><time id="timer" hidden>00:00</time><output id="score-count" aria-label="首次答對題數／已完成題數">0 / 0</output><output id="score-percent" aria-label="正確率">0%</output></div><button id="menu-button" class="icon-button" aria-label="開啟選單" title="選單" type="button"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></header>
+<header class="topbar"><span class="home" aria-label="合唱複習"><svg aria-hidden="true"><use href="#i-note"/></svg></span><label class="sr-only" for="topic">練習項目</label><select class="topic-picker" id="topic"><option value="custom">自選題庫 · 短練習</option><option value="notes">音名 · 高／低音譜號</option><option value="major">大調調號</option><option value="minor">小調調號</option><option value="scales">音階聽辨</option><option value="chords">三和弦聽辨</option><option value="solfege">唱名書寫 · 16 小節</option><option value="exam">完整模擬測驗 · 33 題（全部題庫）</option></select><button type="button" id="open-bank">題庫</button><div class="score" aria-label="作答成績"><time id="timer" hidden>00:00</time><output id="score-count" aria-label="答對次數／總作答次數">0 / 0</output><output id="score-percent" aria-label="正確率">0%</output></div><button id="menu-button" class="icon-button" aria-label="開啟選單" title="選單" type="button"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></header>
 <main>
 <section id="practice" aria-label="練習題目"><article class="exercise"><div class="exercise-top"><h1 id="kind-label">Note Names</h1><span id="question-count">練習</span></div><div id="notation" class="notation"></div><div id="playback" class="playback" hidden><button class="play" type="button" id="play-button" aria-label="播放題目"><svg aria-hidden="true"><use href="#i-play"/></svg></button><p class="phase" id="phase" aria-live="polite">先逐音，再一起播放</p></div><h2 id="prompt" class="prompt"></h2><div id="answers" class="answers" role="group" aria-label="答案選項"></div><form id="solfege-form" hidden><div class="solfege-fields" id="solfege-fields"></div></form><footer class="question-footer"><p id="feedback" class="feedback quiet" aria-live="polite">選擇答案</p><button id="confirm-solfege" class="primary" type="submit" form="solfege-form" hidden>確認</button><button id="skip-button" type="button">跳過</button></footer><aside id="retry-hint" class="retry-hint" aria-live="polite" hidden></aside><details class="explanation" id="explanation" hidden><summary>解析</summary><p id="explanation-text"></p><div id="answer-notes"></div></details></article><div class="underbar"><span id="session-note"></span><button type="button" id="finish-button">結束練習</button></div></section>
 <section id="results" class="result" aria-live="polite" hidden></section>
 <p id="storage-note" class="footnote" hidden>本機儲存不可用；本次作答不受影響。</p>
 </main>
+<dialog id="bank-dialog" aria-labelledby="bank-title"><form id="bank-form"><header class="dialog-head"><h2 id="bank-title">我的練習題庫</h2><button type="button" data-close aria-label="關閉題庫">✕</button></header><div class="dialog-body"><p>勾選要練習的項目，取消已熟練的部分。自選練習與各單項練習都會套用此選擇；完整 33 題模擬測驗使用全部題庫。</p><label class="field">自選練習題數<select id="custom-length"><option value="5">5 題</option><option value="10">10 題</option><option value="20">20 題</option><option value="0">不限題數</option></select></label><div class="bank-actions"><button type="button" id="bank-all">全部勾選</button><button type="button" id="bank-none">全部取消</button></div><div id="bank-options"></div><p id="bank-error" role="alert" class="feedback error"></p><p class="footnote">題目也會遵循練習設定中的譜號與調號範圍；單項唱名練習另遵循唱名調式。自然小調與旋律小調下行音相同，合併為同一類型。取消熟練項目後，答案選項仍保留，以免只靠刪去法作答。</p></div><footer class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">儲存並開始自選練習</button></footer></form></dialog>
 <dialog id="menu-dialog" class="menu" aria-label="練習選單"><button type="button" id="open-settings">練習設定 <span>›</span></button><button type="button" id="open-guide">複習目標與說明 <span>›</span></button><button type="button" id="open-atlas">音階與和弦對照 <span>›</span></button><hr><button type="button" id="restart">重新開始</button><button type="button" data-close>關閉選單</button></dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title"><form id="settings-form"><header class="dialog-head"><h2 id="settings-title">練習設定</h2><button class="icon-button" type="button" data-close aria-label="關閉練習設定"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="dialog-body"><div class="form-grid">
 <label class="field">每回合題數<select name="length"><option value="0">不限</option><option value="10">10 題</option><option value="20">20 題</option></select></label><label class="field">調號範圍<select name="accidentals"><option value="7">完整 · 0–7 個</option><option value="5">0–5 個</option><option value="3">0–3 個</option></select></label>
@@ -44,7 +46,7 @@
 <div class="guide-row"><strong>Google Form · 33 分</strong><p>音名 10 題；大調調號 8 題；小調調號 6 題；音階與三和弦聽辨 9 題。</p><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/note/dg1g1yryyynyyyyy">音名練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/keysig/d999yydyyyyy">大調練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/keysig/d999bydyyyyy">小調練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/ear-scale/xynryyngneyyyy">音階練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/ear-chord/xyyyeyyngneyyyy">三和弦練習 ↗</a></div></div>
 <div class="guide-row"><strong>Solfege Writing · 16 小節，16 分</strong><p>不提供起始唱名；先判讀調號與調式，再為每個音填唱名。此處每小節四個四分音符，全對得 1 分。依課堂需求可選 Do-based 或 La-based 小調。</p></div>
 <div class="guide-row"><strong>Semester Reflection</strong><p>學期反思由你自己完成，不自動評分。下方草稿只儲存在這個瀏覽器。</p><label class="sr-only" for="reflection">學期反思草稿</label><textarea id="reflection" maxlength="4000" placeholder="這學期的進步、遇到的困難、下一步練習方向……"></textarea><p class="quiet" id="reflection-status">本機自動儲存</p></div>
-</div><h3>老師的參考頁</h3><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1w5rgmZQ21UMQtScYdYFG045vSQI2fcRyDvucToBgn_s/edit?usp=sharing">音名 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1rjfMpRFFRm8qvcrfbNt2VSi-RqBZofR0zEszRNA4k_Y/edit?usp=sharing">大調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1SDLRLOLpX5yCA2OqZl9RH873J7l1zVyoEalMtpMTows/edit?usp=sharing">小調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1y0jw68wowNmSgYdxnfgKeJ5hCU00jTLjbpuuZo33Ch8/edit?usp=sharing">音階與三和弦 ↗</a></div><h3>操作</h3><p>答對後自動進入下一題；答錯可繼續嘗試，或按「跳過」。成績依首次作答計算，跳過算未答對。聽力可按 Space 播放／停止。音名與調號可按 A–G 選自然音，升降音請點按鈕。唱名可輸入 Do Re Mi Fa So（或 Sol）La Ti（或 Si）。</p><h3>音階聽辨</h3><p>先逐音再同時播放。音階的同時播放是整組音的音集合，不是三和弦。自然小調下行與古典旋律小調下行相同，不會被設成兩個互斥答案。</p><p class="footnote">合成音訊不需外部 JS 或音檔。本頁依提供的複習目標與音階圖表建立練習題，不是教師原題或實際考試。</p></div></dialog>
+</div><h3>老師的參考頁</h3><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1w5rgmZQ21UMQtScYdYFG045vSQI2fcRyDvucToBgn_s/edit?usp=sharing">音名 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1rjfMpRFFRm8qvcrfbNt2VSi-RqBZofR0zEszRNA4k_Y/edit?usp=sharing">大調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1SDLRLOLpX5yCA2OqZl9RH873J7l1zVyoEalMtpMTows/edit?usp=sharing">小調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1y0jw68wowNmSgYdxnfgKeJ5hCU00jTLjbpuuZo33Ch8/edit?usp=sharing">音階與三和弦 ↗</a></div><h3>操作</h3><p>答對後自動進入下一題；答錯可繼續嘗試，或按「跳過」。每次答錯都分別計次；未作答就跳過算一次未答對。答對後停留約 1.2 秒再換題，聽力題會自動播放一次。聽力可按 Space 播放／停止。音名與調號可按 A–G 選自然音，升降音請點按鈕。唱名可輸入 Do Re Mi Fa So（或 Sol）La Ti（或 Si）。</p><h3>音階聽辨</h3><p>先逐音再同時播放。音階的同時播放是整組音的音集合，不是三和弦。自然小調下行與古典旋律小調下行相同，不會被設成兩個互斥答案。</p><p class="footnote">合成音訊不需外部 JS 或音檔。本頁依提供的複習目標與音階圖表建立練習題，不是教師原題或實際考試。</p></div></dialog>
 <dialog id="atlas-dialog" aria-labelledby="atlas-title"><header class="dialog-head"><h2 id="atlas-title">音階與三和弦</h2><button class="icon-button" type="button" data-close aria-label="關閉音階與和弦對照"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="dialog-body" id="atlas-body"></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div><noscript>請啟用 JavaScript，才能練習和播放聲音。</noscript>
 <script id="music-core">const MusicTheoryCore = (() => {
@@ -65,6 +67,33 @@
     {id:'augmented',name:'增三和弦',en:'Augmented triad',intervals:[0,4,8],degrees:['1','3','♯5'],solfege:['Do','Mi','Si'],tip:'兩個大三度：4＋4 個半音。五音是增五度。'},
     {id:'diminished',name:'減三和弦',en:'Diminished triad',intervals:[0,3,6],degrees:['1','♭3','♭5'],solfege:['Do','Me','Se'],tip:'兩個小三度：3＋3 個半音。五音是減五度。'}
   ];
+  const BANK = [
+    ...['treble','bass'].map(clef=>({id:'notes:'+clef,kind:'notes',clef,name:clef==='treble'?'高音譜號音名':'低音譜號音名'})),
+    ...['major','minor'].flatMap(kind=>KEYS.map(key=>({id:kind+':'+key.count,kind,count:key.count,name:key[kind]+' '+(kind==='major'?'大調':'小調')+'（'+(key.count===0?'無升降':Math.abs(key.count)+(key.count>0?'♯':'♭'))+'）'}))),
+    ...SCALES.map(item=>({id:'scales:'+item.id,kind:'scales',item:item.id,name:item.name})),
+    ...CHORDS.map(item=>({id:'chords:'+item.id,kind:'chords',item:item.id,name:item.name})),
+    ...['major','minor'].map(mode=>({id:'solfege:'+mode,kind:'solfege',mode,name:(mode==='major'?'大調':'小調')+'唱名'}))
+  ];
+  function cleanBank(selection){
+    if(!Array.isArray(selection))return BANK.map(entry=>entry.id);
+    return BANK.filter(entry=>selection.includes(entry.id)).map(entry=>entry.id);
+  }
+  function practicePool(selection,topic,settings){
+    const selected=new Set(cleanBank(selection));
+    return BANK.filter(entry=>selected.has(entry.id)
+      && (topic==='custom'||entry.kind===topic)
+      && (entry.count===undefined||Math.abs(entry.count)<=settings.accidentals)
+      && (!entry.clef||settings.clef==='mixed'||entry.clef===settings.clef)
+      && (!entry.mode||topic==='custom'||settings.solfegeMode==='mixed'||entry.mode===settings.solfegeMode));
+  }
+  function createBankQuestion(entry,settings=DEFAULTS,rng=Math.random,previous=''){
+    const options={...settings};
+    if(entry.clef)options.clef=entry.clef;
+    if(entry.count!==undefined)options.forcedKeyCount=entry.count;
+    if(entry.item)options.forcedItem=entry.item;
+    if(entry.mode)options.solfegeMode=entry.mode;
+    return createQuestion(entry.kind,options,rng,previous);
+  }
   const DEFAULTS = {length:0,accidentals:7,clef:'mixed',root:'random',direction:'up',tempo:100,volume:55,noteRange:'basic',noteAccidentals:false,solfegeMode:'major',minorSystem:'do',playback:'both',timer:false};
   function cleanSettings(raw={}) {
     raw=raw&&typeof raw==='object'?raw:{};
@@ -79,7 +108,7 @@
   function midiFromDiatonic(index){return 12+Math.floor(index/7)*12+NATURAL[((index%7)+7)%7];}
   function noteOptions(){return ['♯','','♭'].flatMap(accidental=>LETTERS.map(letter=>({id:letter+accidental,label:letter+accidental})));}
   function makeKey(mode,settings,rng){
-    const key=choose(KEYS.filter(k=>Math.abs(k.count)<=settings.accidentals),rng),clef=chooseClef(settings,rng);
+    const key=choose(KEYS.filter(k=>Math.abs(k.count)<=settings.accidentals&&(settings.forcedKeyCount===undefined||k.count===settings.forcedKeyCount)),rng),clef=chooseClef(settings,rng);
     const count=key.count===0?'無升降記號':`${Math.abs(key.count)} 個${key.count>0?'升':'降'}記號`;
     return {kind:mode,key,clef,correct:[key[mode]],options:noteOptions(),identity:`${mode}:${key.count}:${clef}`,prompt:mode==='major'?'___ major':'___ minor',explanation:`${count}：${key.major} 大調／${key.minor} 小調。${key.count>0?'升記號依序為 F C G D A E B；大調主音在最後一個升記號上方半音。':key.count<0?'降記號依序為 B E A D G C F；兩個以上時，倒數第二個降記號是大調主音。只有一個降記號是 F 大調。':'C 大調與 A 小調共用此調號。'}`};
   }
@@ -130,27 +159,33 @@
       return LETTERS[index%7]+(diff>0?'♯'.repeat(diff):'♭'.repeat(-diff));});return down?names.reverse():names;
   }
   function noteName(midi){return ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][((midi%12)+12)%12]+(Math.floor(midi/12)-1);}
-  function score(records){const correct=records.filter(r=>r.correct).length;return {correct,total:records.length,accuracy:records.length?Math.round(correct/records.length*100):0};}
-  return {LETTERS,KEYS,SCALES,CHORDS,DEFAULTS,cleanSettings,shuffle,pitch,midiFromDiatonic,noteOptions,createQuestion,isCorrect,examPlan,normalizeSyllable,planPlayback,signaturePositions,spelledNotes,noteName,score};
+  function score(records){
+    const attempts=records.flatMap(record=>Array.isArray(record.attemptResults)?record.attemptResults:[record.correct]);
+    const correct=attempts.filter(Boolean).length,total=attempts.length;
+    return {correct,total,accuracy:total?Math.round(correct/total*100):0};
+  }
+  return {LETTERS,KEYS,SCALES,CHORDS,BANK,cleanBank,practicePool,createBankQuestion,DEFAULTS,cleanSettings,shuffle,pitch,midiFromDiatonic,noteOptions,createQuestion,isCorrect,examPlan,normalizeSyllable,planPlayback,signaturePositions,spelledNotes,noteName,score};
 })();
 </script>
 <script id="music-app">(() => {
   'use strict';
   const C=MusicTheoryCore,$=id=>document.getElementById(id),STORAGE='tonality-studio-v2';
-  const LABELS={notes:'音名',major:'大調調號',minor:'小調調號',scales:'音階聽辨',chords:'三和弦聽辨',solfege:'唱名書寫',exam:'模擬測驗'};
+  const LABELS={custom:'自選練習',notes:'音名',major:'大調調號',minor:'小調調號',scales:'音階聽辨',chords:'三和弦聽辨',solfege:'唱名書寫',exam:'模擬測驗'};
   const ENGLISH={notes:'Note Names',major:'Major Key Signatures',minor:'Minor Key Signatures',scales:'Scale Identification',chords:'Triad Identification',solfege:'Solfege Writing'};
   let stored={};try{stored=JSON.parse(localStorage.getItem(STORAGE)||'{}')||{};}catch{}
-  let settings=C.cleanSettings(stored.settings),topic='notes',question,records=[],graded=false,plan=[],audioPlan=[],retry=null,started=Date.now(),clock=null,toastTimer;
+  let settings=C.cleanSettings(stored.settings),topic='custom',question,records=[],graded=false,plan=[],audioPlan=[],retry=null,started=Date.now(),clock=null,toastTimer;
+  let bankSelection=C.cleanBank(stored.bankSelection);
+  let customLength=[0,5,10,20].includes(stored.customLength)?stored.customLength:5;
   let advanceTimer=null,attempts=[];
   let stats={total:Math.max(0,Number(stored.stats?.total)||0),correct:Math.max(0,Number(stored.stats?.correct)||0)};
   let reflection=typeof stored.reflection==='string'?stored.reflection.slice(0,4000):'';
   let context,master,wave,activeNodes=[],timers=[],playing=false,playToken=0,atlasButton=null;
   const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({settings,stats,reflection}));return true;}catch{$('storage-note').hidden=false;return false;}}
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({settings,stats,reflection,bankSelection,customLength}));return true;}catch{$('storage-note').hidden=false;return false;}}
   function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
-  function totalQuestions(){return retry?retry.length:topic==='exam'?33:topic==='solfege'?16:settings.length;}
-  function score(){const result=C.score(records);$('score-count').textContent=`${result.correct} / ${result.total}`;$('score-percent').textContent=result.accuracy+'%';}
+  function totalQuestions(){return retry?retry.length:topic==='custom'?customLength:topic==='exam'?33:topic==='solfege'?16:settings.length;}
+  function score(){const pending=attempts.length&&!graded?[{attemptResults:attempts.map(answer=>C.isCorrect(question,answer))}]:[];const result=C.score([...records,...pending]);$('score-count').textContent=`${result.correct} / ${result.total}`;$('score-percent').textContent=result.accuracy+'%';}
   function updateClock(){const seconds=Math.floor((Date.now()-started)/1000);$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
   function setClock(){clearInterval(clock);clock=null;$('timer').hidden=!settings.timer;if(settings.timer){updateClock();if($('results').hidden)clock=setInterval(updateClock,1000);}}
   function reset(){stopAudio();records=[];retry=null;plan=topic==='exam'?C.examPlan():[];audioPlan=C.shuffle([...C.SCALES.map(item=>({kind:'scales',id:item.id})),...C.CHORDS.map(item=>({kind:'chords',id:item.id}))]);started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();}
@@ -161,8 +196,23 @@
     let currentKind=topic==='exam'?plan[records.length]:topic;
     const options=topic==='exam'?{...settings,accidentals:7,clef:currentKind==='notes'?(plan.slice(0,records.length+1).filter(k=>k==='notes').length%2?'treble':'bass'):'mixed'}:settings;
     if(topic==='exam'&&currentKind==='listening'){const item=audioPlan[plan.slice(0,records.length+1).filter(k=>k==='listening').length-1];currentKind=item.kind;options.forcedItem=item.id;}
-    question=retry?retry[records.length]:C.createQuestion(currentKind,options,Math.random,question?.identity);graded=false;
+    if(retry)question=retry[records.length];
+    else if(topic==='exam')question=C.createQuestion(currentKind,options,Math.random,question?.identity);
+    else{
+      const pool=C.practicePool(bankSelection,topic,settings);
+      if(!pool.length){
+        question=null;
+        $('practice').hidden=true;$('results').hidden=false;
+        $('results').innerHTML='<h2>這個項目沒有可練習的題目</h2><p class="quiet">請勾選題庫項目，或放寬練習設定的譜號、調號範圍與唱名調式。</p><button type="button" id="edit-bank" class="primary">調整題庫</button>';
+        $('edit-bank').onclick=openBank;
+        score();return;
+      }
+      const entry=pool[Math.floor(Math.random()*pool.length)];
+      question=C.createBankQuestion(entry,settings,Math.random,question?.identity);
+    }
+    graded=false;
     render();window.scrollTo({top:0,behavior:'instant'});
+    if(['scales','chords'].includes(question.kind))play(question.notes,null,true);
   }
   function render(){
     const q=question,audio=q.kind==='scales'||q.kind==='chords',solfege=q.kind==='solfege';
@@ -171,7 +221,7 @@
     $('confirm-solfege').hidden=!solfege;$('skip-button').disabled=false;$('feedback').className='feedback quiet';$('feedback').textContent=solfege?'依序填入四個唱名':'選擇答案';
     $('retry-hint').hidden=true;$('retry-hint').textContent='';
     $('explanation').hidden=true;$('explanation').open=false;$('answers').classList.toggle('listening',audio);$('answers').replaceChildren();
-    $('session-note').textContent=topic==='exam'?'音名 10 · 大調 8 · 小調 6 · 聽辨 9':solfege?'首調唱名，不提供起始音節。':'答對自動換題 · 答錯重試 · 可跳過 · 成績依首次作答';
+    $('session-note').textContent=topic==='custom'?'自選題庫 · 答錯看提示重試 · 可跳過 · 每次答錯都計次':topic==='exam'?'音名 10 · 大調 8 · 小調 6 · 聽辨 9':solfege?'首調唱名，不提供起始音節。':'答對自動換題 · 答錯重試 · 可跳過 · 每次答錯都計次';
     if(!audio)renderStaff(q);
     if(solfege){
       $('solfege-fields').replaceChildren();for(let i=0;i<4;i++){const label=document.createElement('label');label.textContent='音符 '+(i+1);const input=document.createElement('input');input.name='syllable-'+i;input.maxLength=5;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('aria-label','第 '+(i+1)+' 個唱名');input.required=true;label.append(input);$('solfege-fields').append(label);}
@@ -207,10 +257,10 @@
   function labelsFor(q,answers){if(q.kind==='solfege')return answers.join(' – ');return answers.map(id=>q.options.find(o=>o.id===id)?.label||id).join('、');}
   function completeQuestion(skipped=false){
     graded=true;
-    const correct=!skipped&&attempts.length===1;
-    records.push({question,answers:[...(attempts[0]||[])],correct,skipped,attempts:attempts.length});
-    stats.total++;
-    stats.correct+=Number(correct);
+    const correct=!skipped;
+    const attemptResults=attempts.length?attempts.map(answer=>C.isCorrect(question,answer)):[false];
+    records.push({question,answers:[...(attempts[0]||[])],correct,skipped,attempts:attempts.length,attemptResults,history:attempts.map(answer=>[...answer])});
+    if(skipped&&!attempts.length)stats.total++;
     save();score();
   }
   function keySignatureHint(q){
@@ -235,16 +285,26 @@
       ? '提示｜♭ 降記號・大調\n找倒數第二個 ♭，該音連同 ♭ 就是大調主音。'
       : '提示｜♭ 降記號・小調\n先用倒數第二個 ♭ 找同調號的大調，再從大調主音往下數兩個音名。\n找到的音若在降記號名單內，記得補上 ♭。';
   }
+  function listeningHint(q){
+    if(!['scales','chords'].includes(q.kind))return '';
+    const bank=q.kind==='chords'?C.CHORDS:C.SCALES;
+    const heading=q.kind==='chords'
+      ? '提示｜先聽三音，再比較五音：大三度為 4 個半音，小三度為 3 個半音。'
+      : '提示｜先分辨音數，再聽第三、六、七級的變化。';
+    const rows=bank.map(item=>item.name+'：'+item.degrees.join(' – ')+'\n'+item.solfege.join(' – ')+'\n'+item.tip);
+    return heading+'\n\n'+rows.join('\n\n')+'\n\n唱名以根音／主音為 Do；實際題目可能移調。可再播放一次比較。';
+  }
   function grade(answers){
     if(graded)return;
     stopAudio();
     attempts.push([...answers]);
     const correct=C.isCorrect(question,answers);
-    const hint=correct?'':keySignatureHint(question);
+    stats.total++;stats.correct+=Number(correct);save();score();
+    const hint=correct?'':(keySignatureHint(question)||listeningHint(question));
     $('retry-hint').textContent=hint;
     $('retry-hint').hidden=!hint;
     $('feedback').className='feedback'+(correct?'':' error');
-    $('feedback').textContent=correct?'✓ 正確，下一題…':'× 再試一次，或按跳過。';
+    $('feedback').textContent=correct?'✓ 正確，下一題…':`× 再試一次（本題已錯 ${attempts.length} 次），或按跳過。`;
     if(question.kind==='solfege'){
       const inputs=[...document.querySelectorAll('#solfege-fields input')];
       inputs.forEach((input,i)=>{
@@ -255,7 +315,7 @@
     }else{
       document.querySelectorAll('.answer').forEach(button=>{
         button.disabled=correct;
-        button.classList.toggle('is-wrong',!correct&&answers.includes(button.dataset.answer));
+        button.classList.toggle('is-wrong',attempts.some(attempt=>attempt.includes(button.dataset.answer))&&!question.correct.includes(button.dataset.answer));
         button.classList.toggle('is-correct',correct&&answers.includes(button.dataset.answer));
       });
     }
@@ -263,7 +323,7 @@
     completeQuestion();
     $('confirm-solfege').hidden=true;
     $('skip-button').disabled=true;
-    advanceTimer=setTimeout(next,450);
+    advanceTimer=setTimeout(next,1200);
   }
   function skipQuestion(){
     if(graded)return;
@@ -273,15 +333,47 @@
   }
   function showResults(){
     clearTimeout(advanceTimer);advanceTimer=null;
-    stopAudio();clearInterval(clock);clock=null;$('practice').hidden=true;$('results').hidden=false;const result=C.score(records),wrong=records.filter(r=>!r.correct);
-    $('results').innerHTML=`<h2>${retry?'錯題重練':LABELS[topic]}完成</h2><p class="result-score">${result.correct} / ${result.total}</p><p class="quiet">首次作答正確率 ${result.accuracy}%${topic==='solfege'?' · 每小節全對得 1 分':''}</p><div id="breakdown" class="breakdown"></div><div class="result-actions"><button class="primary" type="button" id="again">重新練習</button>${wrong.length?'<button type="button" id="retry">只練錯題（'+wrong.length+'）</button>':''}</div><details><summary>查看作答紀錄</summary><div id="review-list"></div></details>`;
+    stopAudio();clearInterval(clock);clock=null;$('practice').hidden=true;$('results').hidden=false;const result=C.score(records),wrong=records.filter(r=>!r.correct||r.attemptResults.some(result=>!result));
+    $('results').innerHTML=`<h2>${retry?'錯題重練':LABELS[topic]}完成</h2><p class="result-score">${result.correct} / ${result.total}</p><p class="quiet">每次作答正確率 ${result.accuracy}%${topic==='solfege'?' · 每小節全對得 1 分':''}</p><div id="breakdown" class="breakdown"></div><div class="result-actions"><button class="primary" type="button" id="again">重新練習</button>${wrong.length?'<button type="button" id="retry">只練錯題（'+wrong.length+'）</button>':''}</div><details><summary>查看作答紀錄</summary><div id="review-list"></div></details>`;
     if(topic==='exam'){
       for(const kind of ['notes','major','minor','listening']){const group=records.filter(r=>kind==='listening'?['scales','chords'].includes(r.question.kind):r.question.kind===kind),s=C.score(group);const span=document.createElement('span');span.textContent=`${kind==='listening'?'聽辨':LABELS[kind]} ${s.correct}/${s.total}`;$('breakdown').append(span);}
     }
-    records.forEach((record,i)=>{const row=document.createElement('div');row.className='review-row';row.textContent=`${record.correct?'✓':'×'} ${i+1}. ${LABELS[record.question.kind]}：${labelsFor(record.question,record.question.correct)}`;const small=document.createElement('small');small.textContent=record.skipped?'已跳過':`首次作答：${labelsFor(record.question,record.answers)} · 嘗試 ${record.attempts} 次`;row.append(small);$('review-list').append(row);});
+    records.forEach((record,i)=>{const row=document.createElement('div');row.className='review-row';row.textContent=`${record.correct?'✓':'×'} ${i+1}. ${LABELS[record.question.kind]}：${labelsFor(record.question,record.question.correct)}`;const small=document.createElement('small');small.textContent=record.skipped?'已跳過':`作答 ${record.attempts} 次 · 答錯 ${record.attemptResults.filter(result=>!result).length} 次`;row.append(small);$('review-list').append(row);});
     $('again').onclick=reset;if($('retry'))$('retry').onclick=()=>{retry=C.shuffle(wrong.map(r=>r.question));records=[];started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();};window.scrollTo({top:0,behavior:'instant'});
   }
   function openDialog(id){$('menu-dialog').close();$(id).showModal();}
+  function openBank(){
+    $('bank-options').replaceChildren();$('bank-error').textContent='';
+    $('custom-length').value=String(customLength);
+    for(const kind of ['notes','major','minor','scales','chords','solfege']){
+      const group=document.createElement('details');group.className='bank-group';
+      group.open=['scales','chords'].includes(kind);
+      const entries=C.BANK.filter(entry=>entry.kind===kind);
+      const summary=document.createElement('summary');summary.textContent=LABELS[kind]+'（'+entries.length+' 項）';group.append(summary);
+      const items=document.createElement('div');items.className='bank-items';
+      for(const entry of entries){
+        const label=document.createElement('label');label.className='check';
+        const input=document.createElement('input');input.type='checkbox';input.name='bank';input.value=entry.id;input.checked=bankSelection.includes(entry.id);
+        const text=document.createElement('span');text.textContent=entry.name;label.append(input,text);items.append(label);
+      }
+      for(const [label,checked] of [['本組全選',true],['本組取消',false]]){
+        const button=document.createElement('button');button.type='button';button.textContent=label;
+        button.onclick=()=>items.querySelectorAll('input').forEach(input=>input.checked=checked);group.append(button);
+      }
+      group.append(items);$('bank-options').append(group);
+    }
+    openDialog('bank-dialog');
+  }
+  $('open-bank').onclick=openBank;
+  $('bank-all').onclick=()=>document.querySelectorAll('#bank-options input').forEach(input=>input.checked=true);
+  $('bank-none').onclick=()=>document.querySelectorAll('#bank-options input').forEach(input=>input.checked=false);
+  $('bank-form').onsubmit=event=>{
+    event.preventDefault();
+    const selected=[...document.querySelectorAll('#bank-options input:checked')].map(input=>input.value);
+    if(!selected.length){$('bank-error').textContent='請至少勾選一個要練習的項目。';return;}
+    bankSelection=C.cleanBank(selected);customLength=Number($('custom-length').value);save();
+    $('bank-dialog').close();$('topic').value='custom';setTopic('custom');
+  };
   $('menu-button').onclick=()=>$('menu-dialog').showModal();$('topic').onchange=e=>setTopic(e.target.value);$('skip-button').onclick=skipQuestion;
   $('solfege-form').onsubmit=e=>{e.preventDefault();grade([...document.querySelectorAll('#solfege-fields input')].map(input=>input.value));};
   $('open-guide').onclick=()=>openDialog('guide-dialog');$('open-settings').onclick=()=>{const form=$('settings-form');for(const[k,v]of Object.entries(settings)){const input=form.elements.namedItem(k);if(input.type==='checkbox')input.checked=v;else input.value=v;}$('volume-value').value=settings.volume+'%';$('tempo-value').value=settings.tempo+'%';openDialog('settings-dialog');};
@@ -289,7 +381,12 @@
   $('settings-form').elements.namedItem('volume').oninput=e=>{settings.volume=Number(e.target.value);$('volume-value').value=settings.volume+'%';if(master)master.gain.setTargetAtTime(settings.volume/100*.6,context.currentTime,.02);save();};
   $('settings-form').elements.namedItem('tempo').oninput=e=>{settings.tempo=Number(e.target.value);$('tempo-value').value=settings.tempo+'%';save();};
   $('restart').onclick=()=>{$('menu-dialog').close();reset();};
-  $('finish-button').onclick=()=>{if(!records.length){toast('先完成一題，再查看成績。');return;}if(!totalQuestions()||confirm('提前結束並查看目前成績？'))showResults();};
+  $('finish-button').onclick=()=>{
+    if(!records.length&&!attempts.length){toast('先作答一題，再查看成績。');return;}
+    if(totalQuestions()&&!confirm('提前結束並查看目前成績？'))return;
+    if(!graded&&attempts.length)completeQuestion(true);
+    showResults();
+  };
   document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
   document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});if(dialog.id==='atlas-dialog')dialog.addEventListener('close',stopAudio);});
   $('reflection').value=reflection;$('reflection').oninput=e=>{reflection=e.target.value;$('reflection-status').textContent=save()?'已自動儲存在本機':'本機儲存失敗，請勿關閉頁面。';};
@@ -311,18 +408,23 @@
     gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(amplitude,at+.012);gain.gain.exponentialRampToValueAtTime(amplitude*.48,at+.14);gain.gain.exponentialRampToValueAtTime(.0001,at+event.duration+.18);osc.connect(gain);gain.connect(master);
     osc.onended=()=>{osc.disconnect();gain.disconnect();activeNodes=activeNodes.filter(node=>node.osc!==osc);};activeNodes.push({osc,gain});osc.start(at);osc.stop(at+event.duration+.2);
   }
-  async function play(notes,button=null){
-    stopAudio();const token=playToken;try{const ctx=await getAudio();if(token!==playToken)return;playing=true;atlasButton=button;if(button)button.textContent='停止';$('play-button').setAttribute('aria-label','停止播放');$('play-button').querySelector('use').setAttribute('href','#i-stop');
+  async function play(notes,button=null,automatic=false){
+    stopAudio();const token=playToken;
+    const notice=automatic?setTimeout(()=>{
+      if(token===playToken&&!playing)$('phase').textContent='請點播放按鈕，允許瀏覽器啟用聲音。';
+    },1500):null;
+    if(notice)timers.push(notice);
+    try{const ctx=await getAudio();clearTimeout(notice);if(token!==playToken)return;playing=true;atlasButton=button;if(button)button.textContent='停止';$('play-button').setAttribute('aria-label','停止播放');$('play-button').querySelector('use').setAttribute('href','#i-stop');
       const playback=C.planPlayback(notes,settings.tempo,settings.playback),start=ctx.currentTime+.045;playback.events.forEach(event=>scheduleNote(ctx,event,start));playback.phases.forEach(phase=>timers.push(setTimeout(()=>{if(token===playToken)$('phase').textContent=phase.name==='sequence'?'逐音播放中…':'同時播放中…';},(phase.at+.045)*1000)));timers.push(setTimeout(()=>{if(token===playToken)stopAudio();},(playback.duration+.045)*1000));
     }catch(error){if(token===playToken){stopAudio();toast(error.message||'無法播放聲音，請再試一次。');}}
   }
   $('play-button').onclick=()=>playing?stopAudio():play(question.notes);
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape')stopAudio();if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('results').hidden)return;
+    if(e.key==='Escape')stopAudio();if(!question||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('results').hidden)return;
     const control=e.target.closest('button,a');if(control&&!control.classList.contains('answer')&&(e.key==='Enter'||e.code==='Space'))return;
     if(e.code==='Space'&&question.notes&&question.kind!=='solfege'){e.preventDefault();playing?stopAudio():play(question.notes);}else if(!graded&&['notes','major','minor'].includes(question.kind)&&/^[a-g]$/i.test(e.key)){e.preventDefault();grade([e.key.toUpperCase()]);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});window.addEventListener('pagehide',stopAudio);reset();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});window.addEventListener('pagehide',stopAudio);$('topic').value=topic;reset();
 })();
 </script>
 </body>

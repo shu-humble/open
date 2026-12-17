@@ -108,22 +108,23 @@ test('practice has no personal-site navigation or answer reveal control',()=>{
   assert.match(html,/id="skip-button"/);
 });
 
-test('wrong answers stay retryable, correct answers advance once, skips retain first-attempt scoring',()=>{
+test('every attempt is counted, wrong options remain red, and correct feedback lasts 1.2 seconds',()=>{
   const source=read('music/app.js');
   const grading=source.slice(source.indexOf('  function completeQuestion('),source.indexOf('  function showResults('));
   function setup(kind='notes'){
-    const elements=new Map(),pending=[],buttons=['C','D'].map(answer=>({dataset:{answer},disabled:false,classList:{toggle(){}}}));
+    const elements=new Map(),pending=[],buttons=['C','D','E'].map(answer=>{const classes=new Set();return {dataset:{answer},disabled:false,classes,classList:{toggle(name,enabled){if(enabled)classes.add(name);else classes.delete(name);}}};});
     const inputs=Array.from({length:4},()=>({value:'wrong',disabled:false,focus(){}}));
     const get=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);};
-    const context={C:core,$:get,document:{querySelectorAll:selector=>selector.includes('input')?inputs:buttons},stopAudio(){},save(){},score(){},next(){context.advanced++;},advanced:0,setTimeout:fn=>{pending.push(fn);return pending.length;}};
+    const context={C:core,$:get,document:{querySelectorAll:selector=>selector.includes('input')?inputs:buttons},stopAudio(){},save(){},score(){},next(){context.advanced++;},advanced:0,setTimeout:(fn,delay)=>{context.delay=delay;pending.push(fn);return pending.length;}};
     vm.createContext(context);
     vm.runInContext('let graded=false,attempts=[],records=[],stats={total:0,correct:0},advanceTimer=null;let question='+JSON.stringify({kind,correct:kind==='notes'?['C']:['Do','Re','Mi','Fa']})+';'+grading,context);
     return {context,elements,buttons,inputs,pending,run:code=>vm.runInContext(code,context)};
   }
   const retry=setup();retry.run("grade(['D'])");assert.equal(retry.run('records.length'),0);assert.equal(retry.pending.length,0);assert.ok(retry.buttons.every(button=>!button.disabled));assert.doesNotMatch(retry.elements.get('feedback').textContent,/正確答案|C/);
-  retry.run("grade(['C'])");assert.equal(retry.run('records.length'),1);assert.equal(retry.run('records[0].correct'),false);assert.equal(retry.run('records[0].attempts'),2);assert.equal(retry.pending.length,1);retry.run("grade(['C']);skipQuestion()");assert.equal(retry.run('records.length'),1);retry.pending[0]();assert.equal(retry.context.advanced,1);
+  retry.run("grade(['E'])");assert.equal(retry.run('stats.total'),2);assert.ok(retry.buttons[1].classes.has('is-wrong'));assert.ok(retry.buttons[2].classes.has('is-wrong'));
+  retry.run("grade(['C'])");assert.equal(retry.run('records.length'),1);assert.equal(retry.run('records[0].correct'),true);assert.equal(retry.run('records[0].attempts'),3);assert.equal(retry.run('stats.correct'),1);assert.equal(retry.run('stats.total'),3);assert.deepEqual(plain(retry.run('C.score(records)')),{correct:1,total:3,accuracy:33});assert.equal(retry.context.delay,1200);assert.equal(retry.pending.length,1);retry.run("grade(['C']);skipQuestion()");assert.equal(retry.run('records.length'),1);retry.pending[0]();assert.equal(retry.context.advanced,1);
   const first=setup();first.run("grade(['C'])");assert.equal(first.run('stats.correct'),1);
-  const skip=setup();skip.run('skipQuestion()');assert.equal(skip.run('records[0].skipped'),true);assert.equal(skip.run('stats.correct'),0);assert.equal(skip.context.advanced,1);
+  const skip=setup();skip.run('skipQuestion()');assert.equal(skip.run('records[0].skipped'),true);assert.equal(skip.run('stats.correct'),0);assert.equal(skip.context.advanced,1);assert.equal(skip.run('stats.total'),1);
   const solfege=setup('solfege');solfege.run("grade(['wrong','wrong','wrong','wrong'])");assert.ok(solfege.inputs.every(input=>!input.disabled));assert.equal(solfege.run('records.length'),0);solfege.inputs.forEach((input,i)=>input.value=['Do','Re','Mi','Fa'][i]);solfege.run("grade(['Do','Re','Mi','Fa'])");assert.equal(solfege.pending.length,1);
 });
 
@@ -140,4 +141,50 @@ test('wrong-answer hints choose major/minor and sharp/flat methods without namin
   assert.doesNotMatch(hint({kind:'minor',key:{count:-1}}),/d 小調/);
   for(const kind of ['major','minor'])for(const count of [-7,-1,0,1,7])assert.ok(hint({kind,key:{count}}).startsWith('提示'));
   assert.equal(hint({kind:'notes'}),'');
+});
+
+
+test('selected practice banks exclude mastered items and generate matching questions',()=>{
+  assert.equal(new Set(core.BANK.map(entry=>entry.id)).size,core.BANK.length);
+  assert.equal(core.cleanBank(null).length,core.BANK.length);
+  assert.deepEqual(plain(core.cleanBank(['bad','chords:minor-triad','chords:minor-triad'])),['chords:minor-triad']);
+  const selected=core.BANK.map(entry=>entry.id).filter(id=>id!=='chords:major-triad');
+  const chords=core.practicePool(selected,'chords',core.DEFAULTS);
+  assert.equal(chords.length,3);
+  assert.ok(chords.every(entry=>entry.item!=='major-triad'));
+  for(const entry of core.BANK){
+    for(let i=0;i<20;i++){
+      const q=core.createBankQuestion(entry,{...core.DEFAULTS,solfegeMode:'mixed'},random);
+      assert.equal(q.kind,entry.kind);
+      if(entry.count!==undefined)assert.equal(q.key.count,entry.count);
+      if(entry.clef)assert.equal(q.clef,entry.clef);
+      if(entry.item)assert.equal(q.item.id,entry.item);
+      if(entry.mode)assert.equal(q.mode,entry.mode);
+      assert.ok(core.isCorrect(q,q.correct));
+    }
+  }
+  assert.equal(core.practicePool(['chords:minor-triad'],'custom',core.DEFAULTS).length,1);
+  assert.equal(core.practicePool([],'custom',core.DEFAULTS).length,0);
+  assert.equal(core.practicePool(['minor:7'],'minor',{...core.DEFAULTS,accidentals:3}).length,0);
+  assert.equal(core.practicePool(['solfege:minor'],'custom',core.DEFAULTS).length,1);
+});
+
+test('listening hints compare every candidate instead of revealing the requested answer',()=>{
+  const source=read('music/app.js');
+  const fn=vm.runInNewContext(source.slice(source.indexOf('  function listeningHint('),source.indexOf('  function grade('))+';listeningHint;',{C:core});
+  const chordHint=fn({kind:'chords',item:core.CHORDS[0]});
+  for(const chord of core.CHORDS)assert.ok(chordHint.includes(chord.name)&&chordHint.includes(chord.degrees.join(' – ')));
+  assert.equal(chordHint,fn({kind:'chords',item:core.CHORDS[3]}));
+  for(const scale of core.SCALES)assert.ok(fn({kind:'scales'}).includes(scale.name));
+  assert.equal(fn({kind:'notes'}),'');
+});
+
+
+test('ending a session includes attempts on the current unfinished question',()=>{
+  const source=read('music/app.js');
+  const start=source.indexOf("  $('finish-button').onclick=");
+  const handler=source.slice(start,source.indexOf("  document.querySelectorAll('[data-close]')",start));
+  const button={},context={$:()=>button,records:[],attempts:[['wrong'],['wrong']],graded:false,totalQuestions:()=>5,confirm:()=>true,toast(){},completeQuestion:()=>context.completed++,showResults:()=>context.shown++,completed:0,shown:0};
+  vm.runInNewContext(handler,context);button.onclick();assert.equal(context.completed,1);assert.equal(context.shown,1);
+  context.confirm=()=>false;button.onclick();assert.equal(context.completed,1);
 });

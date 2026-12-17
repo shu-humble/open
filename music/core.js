@@ -16,6 +16,33 @@ const MusicTheoryCore = (() => {
     {id:'augmented',name:'增三和弦',en:'Augmented triad',intervals:[0,4,8],degrees:['1','3','♯5'],solfege:['Do','Mi','Si'],tip:'兩個大三度：4＋4 個半音。五音是增五度。'},
     {id:'diminished',name:'減三和弦',en:'Diminished triad',intervals:[0,3,6],degrees:['1','♭3','♭5'],solfege:['Do','Me','Se'],tip:'兩個小三度：3＋3 個半音。五音是減五度。'}
   ];
+  const BANK = [
+    ...['treble','bass'].map(clef=>({id:'notes:'+clef,kind:'notes',clef,name:clef==='treble'?'高音譜號音名':'低音譜號音名'})),
+    ...['major','minor'].flatMap(kind=>KEYS.map(key=>({id:kind+':'+key.count,kind,count:key.count,name:key[kind]+' '+(kind==='major'?'大調':'小調')+'（'+(key.count===0?'無升降':Math.abs(key.count)+(key.count>0?'♯':'♭'))+'）'}))),
+    ...SCALES.map(item=>({id:'scales:'+item.id,kind:'scales',item:item.id,name:item.name})),
+    ...CHORDS.map(item=>({id:'chords:'+item.id,kind:'chords',item:item.id,name:item.name})),
+    ...['major','minor'].map(mode=>({id:'solfege:'+mode,kind:'solfege',mode,name:(mode==='major'?'大調':'小調')+'唱名'}))
+  ];
+  function cleanBank(selection){
+    if(!Array.isArray(selection))return BANK.map(entry=>entry.id);
+    return BANK.filter(entry=>selection.includes(entry.id)).map(entry=>entry.id);
+  }
+  function practicePool(selection,topic,settings){
+    const selected=new Set(cleanBank(selection));
+    return BANK.filter(entry=>selected.has(entry.id)
+      && (topic==='custom'||entry.kind===topic)
+      && (entry.count===undefined||Math.abs(entry.count)<=settings.accidentals)
+      && (!entry.clef||settings.clef==='mixed'||entry.clef===settings.clef)
+      && (!entry.mode||topic==='custom'||settings.solfegeMode==='mixed'||entry.mode===settings.solfegeMode));
+  }
+  function createBankQuestion(entry,settings=DEFAULTS,rng=Math.random,previous=''){
+    const options={...settings};
+    if(entry.clef)options.clef=entry.clef;
+    if(entry.count!==undefined)options.forcedKeyCount=entry.count;
+    if(entry.item)options.forcedItem=entry.item;
+    if(entry.mode)options.solfegeMode=entry.mode;
+    return createQuestion(entry.kind,options,rng,previous);
+  }
   const DEFAULTS = {length:0,accidentals:7,clef:'mixed',root:'random',direction:'up',tempo:100,volume:55,noteRange:'basic',noteAccidentals:false,solfegeMode:'major',minorSystem:'do',playback:'both',timer:false};
   function cleanSettings(raw={}) {
     raw=raw&&typeof raw==='object'?raw:{};
@@ -30,7 +57,7 @@ const MusicTheoryCore = (() => {
   function midiFromDiatonic(index){return 12+Math.floor(index/7)*12+NATURAL[((index%7)+7)%7];}
   function noteOptions(){return ['♯','','♭'].flatMap(accidental=>LETTERS.map(letter=>({id:letter+accidental,label:letter+accidental})));}
   function makeKey(mode,settings,rng){
-    const key=choose(KEYS.filter(k=>Math.abs(k.count)<=settings.accidentals),rng),clef=chooseClef(settings,rng);
+    const key=choose(KEYS.filter(k=>Math.abs(k.count)<=settings.accidentals&&(settings.forcedKeyCount===undefined||k.count===settings.forcedKeyCount)),rng),clef=chooseClef(settings,rng);
     const count=key.count===0?'無升降記號':`${Math.abs(key.count)} 個${key.count>0?'升':'降'}記號`;
     return {kind:mode,key,clef,correct:[key[mode]],options:noteOptions(),identity:`${mode}:${key.count}:${clef}`,prompt:mode==='major'?'___ major':'___ minor',explanation:`${count}：${key.major} 大調／${key.minor} 小調。${key.count>0?'升記號依序為 F C G D A E B；大調主音在最後一個升記號上方半音。':key.count<0?'降記號依序為 B E A D G C F；兩個以上時，倒數第二個降記號是大調主音。只有一個降記號是 F 大調。':'C 大調與 A 小調共用此調號。'}`};
   }
@@ -81,6 +108,10 @@ const MusicTheoryCore = (() => {
       return LETTERS[index%7]+(diff>0?'♯'.repeat(diff):'♭'.repeat(-diff));});return down?names.reverse():names;
   }
   function noteName(midi){return ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][((midi%12)+12)%12]+(Math.floor(midi/12)-1);}
-  function score(records){const correct=records.filter(r=>r.correct).length;return {correct,total:records.length,accuracy:records.length?Math.round(correct/records.length*100):0};}
-  return {LETTERS,KEYS,SCALES,CHORDS,DEFAULTS,cleanSettings,shuffle,pitch,midiFromDiatonic,noteOptions,createQuestion,isCorrect,examPlan,normalizeSyllable,planPlayback,signaturePositions,spelledNotes,noteName,score};
+  function score(records){
+    const attempts=records.flatMap(record=>Array.isArray(record.attemptResults)?record.attemptResults:[record.correct]);
+    const correct=attempts.filter(Boolean).length,total=attempts.length;
+    return {correct,total,accuracy:total?Math.round(correct/total*100):0};
+  }
+  return {LETTERS,KEYS,SCALES,CHORDS,BANK,cleanBank,practicePool,createBankQuestion,DEFAULTS,cleanSettings,shuffle,pitch,midiFromDiatonic,noteOptions,createQuestion,isCorrect,examPlan,normalizeSyllable,planPlayback,signaturePositions,spelledNotes,noteName,score};
 })();

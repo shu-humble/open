@@ -1,0 +1,101 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root=path.resolve(__dirname,'..');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const html=read('MusicTheory.html');
+const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+scripts.forEach(code=>new vm.Script(code));
+const core=vm.runInNewContext(scripts[0]+';MusicTheoryCore;');
+const plain=value=>JSON.parse(JSON.stringify(value));
+let seed=0x1312;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;}
+
+test('generated HTML is standalone and matches maintained source',()=>{
+  assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+stylesheet|@import|url\(https?:/i);
+  assert.equal(scripts[0],read('music/core.js'));
+  assert.equal(scripts[1],read('music/app.js'));
+  assert.equal(core.KEYS.length,15);
+  assert.deepEqual(plain(core.KEYS.find(k=>k.count===3)),{count:3,major:'A',minor:'F♯'});
+  assert.deepEqual(plain(core.KEYS.find(k=>k.count===-7)),{count:-7,major:'C♭',minor:'A♭'});
+});
+test('all 21 spelled note choices remain available for every reading question',()=>{
+  for(const kind of ['notes','major','minor'])for(let i=0;i<200;i++){
+    const q=core.createQuestion(kind,core.DEFAULTS,random);
+    assert.equal(q.options.length,21);
+    assert.equal(new Set(q.options.map(o=>o.id)).size,21);
+    assert.ok(q.options.some(o=>o.id==='C♭'));
+    assert.ok(q.options.some(o=>o.id==='B♯'));
+    assert.ok(q.correct.every(answer=>q.options.some(o=>o.id===answer)));
+  }
+});
+test('all supplied scales, triads, and spellings are musically correct',()=>{
+  assert.deepEqual(plain(core.SCALES.map(x=>x.intervals)),[[0,2,4,5,7,9,11,12],[0,2,4,7,9,12],[0,2,3,5,7,8,10,12],[0,2,3,5,7,8,11,12],[0,2,3,5,7,9,11,12]]);
+  assert.deepEqual(plain(core.CHORDS.map(x=>x.intervals)),[[0,4,7],[0,3,7],[0,4,8],[0,3,6]]);
+  assert.deepEqual(plain(core.spelledNotes(core.CHORDS[2])),['C','E','G♯']);
+  assert.deepEqual(plain(core.spelledNotes(core.CHORDS[3])),['C','E♭','G♭']);
+  assert.deepEqual(plain(core.spelledNotes(core.SCALES[2],60,true)),['C','B♭','A♭','G','F','E♭','D','C']);
+  for(const item of [...core.SCALES,...core.CHORDS])for(let root=48;root<60;root++){
+    core.spelledNotes(item,root).forEach((name,i)=>{
+      assert.ok(name.length<=3,'No impossible repeated accidentals: '+name);
+      assert.equal((core.pitch(name)+12)%12,(root+item.intervals[i])%12);
+    });
+  }
+});
+test('5000 reading/listening questions: answers, ranges, and equivalence are valid',()=>{
+  let last='';const clefs=new Set(),signs=new Set();
+  for(let i=0;i<5000;i++){
+    const settings={...core.DEFAULTS,accidentals:[3,5,7][i%3],direction:'mixed',clef:'mixed',noteAccidentals:true,noteRange:'extended'};
+    const q=core.createQuestion(['notes','major','minor','scales','chords'][i%5],settings,random,last);
+    assert.equal(q.options.length,new Set(q.options.map(o=>o.id)).size);
+    assert.ok(core.isCorrect(q,q.correct));assert.equal(core.isCorrect(q,[]),false);
+    if(q.key){assert.ok(Math.abs(q.key.count)<=settings.accidentals);signs.add(Math.sign(q.key.count));}
+    if(q.note){clefs.add(q.clef);assert.equal((core.pitch(q.correct[0])+12)%12,q.note.midi%12);assert.ok(q.note.diatonic>0);}
+    if(q.item?.id==='melodic')assert.equal(q.down,false);
+    if(q.down&&q.item.id==='natural')assert.ok(q.options.find(o=>o.id==='natural').label.includes('旋律小調下行'));
+    assert.notEqual(q.identity,last);last=q.identity;
+  }
+  assert.equal(clefs.size,2);assert.equal(signs.size,3);
+});
+test('33-question mock exam precisely follows 10 + 8 + 6 + 9 weighting',()=>{
+  for(let i=0;i<30;i++){
+    const p=core.examPlan(random);assert.equal(p.length,33);
+    for(const[kind,count]of Object.entries({notes:10,major:8,minor:6,listening:9}))assert.equal(p.filter(k=>k===kind).length,count);
+  }
+  for(const item of [...core.SCALES,...core.CHORDS]){
+    const kind=core.SCALES.includes(item)?'scales':'chords';
+    assert.equal(core.createQuestion(kind,{...core.DEFAULTS,forcedItem:item.id},random).item.id,item.id);
+  }
+});
+test('solfege notation agrees with key signature, pitch, and both minor systems',()=>{
+  const letters='CDEFGAB';
+  for(const minorSystem of ['do','la'])for(let i=0;i<1000;i++){
+    const q=core.createQuestion('solfege',{...core.DEFAULTS,solfegeMode:'mixed',minorSystem},random);
+    const signed=q.key.count>=0?'FCGDAEB':'BEADGCF',altered=new Set(signed.slice(0,Math.abs(q.key.count)));
+    q.notation.forEach((note,index)=>{const letter=letters[note.diatonic%7];assert.equal(core.midiFromDiatonic(note.diatonic)+(altered.has(letter)?Math.sign(q.key.count):0),q.notes[index]);});
+    assert.equal(q.correct.length,4);assert.ok(core.isCorrect(q,q.correct));
+    assert.ok(core.isCorrect(q,q.correct.map(s=>s==='So'?'sol':s==='Ti'?'si':s.toLowerCase())));
+    assert.ok(!core.isCorrect(q,['wrong','wrong','wrong','wrong']));
+  }
+});
+test('audio events play individual notes before the same pitches together',()=>{
+  for(const tempo of [60,100,160])for(const notes of [[60,64,67],[60,62,63,65,67,68,71,72]]){
+    const p=core.planPlayback(notes,tempo),individual=p.events.slice(0,notes.length),together=p.events.slice(notes.length);
+    assert.equal(p.events.length,notes.length*2);assert.ok(individual.every((e,i)=>i===0||e.at>individual[i-1].at));
+    assert.ok(together.every(e=>e.at===together[0].at&&e.voices===notes.length));
+    assert.ok(together[0].at>individual.at(-1).at+individual.at(-1).duration);assert.ok(p.duration>together[0].at+together[0].duration);
+  }
+  assert.equal(core.planPlayback([60,64,67],100,'sequence').events.length,3);
+  assert.ok(core.planPlayback([60,64,67],100,'together').events.every(e=>e.at===0));
+});
+test('staff positions, score, and corrupt settings handling',()=>{
+  assert.deepEqual(plain(core.signaturePositions(7)),[0,3,-1,2,5,1,4]);assert.deepEqual(plain(core.signaturePositions(-7)),[4,1,5,2,6,3,7]);
+  assert.deepEqual(plain(core.signaturePositions(3,'bass')),[2,5,1]);assert.deepEqual(plain(core.score([{correct:true},{correct:false}])),{correct:1,total:2,accuracy:50});
+  assert.deepEqual(plain(core.cleanSettings(null)),plain(core.DEFAULTS));assert.match(scripts[1],/form\.elements\.namedItem\(k\)/);assert.doesNotMatch(scripts[1],/form\.elements\[k\]/);
+});
+test('Schedule logo is after Chorale, with legacy custom-link IDs preserved',()=>{
+  const schedule=read('Schedule.html');assert.match(schedule,/Chorale <\/a>\s*<a id="music-theory-link" href="MusicTheory.html"/);
+  assert.match(schedule,/link\.id === 'music-theory-link' \? 'built-in-music-theory' : `built-in-\$\{builtInIndex\+\+\}`/);assert.equal((schedule.match(/id="music-theory-link"/g)||[]).length,1);
+});

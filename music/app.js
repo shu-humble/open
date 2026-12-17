@@ -1,0 +1,129 @@
+(() => {
+  'use strict';
+  const C=MusicTheoryCore,$=id=>document.getElementById(id),STORAGE='tonality-studio-v2';
+  const LABELS={notes:'音名',major:'大調調號',minor:'小調調號',scales:'音階聽辨',chords:'三和弦聽辨',solfege:'唱名書寫',exam:'模擬測驗'};
+  const ENGLISH={notes:'Note Names',major:'Major Key Signatures',minor:'Minor Key Signatures',scales:'Scale Identification',chords:'Triad Identification',solfege:'Solfege Writing'};
+  let stored={};try{stored=JSON.parse(localStorage.getItem(STORAGE)||'{}')||{};}catch{}
+  let settings=C.cleanSettings(stored.settings),topic='notes',question,records=[],graded=false,plan=[],audioPlan=[],retry=null,started=Date.now(),clock=null,toastTimer;
+  let stats={total:Math.max(0,Number(stored.stats?.total)||0),correct:Math.max(0,Number(stored.stats?.correct)||0)};
+  let reflection=typeof stored.reflection==='string'?stored.reflection.slice(0,4000):'';
+  let context,master,wave,activeNodes=[],timers=[],playing=false,playToken=0,atlasButton=null;
+  const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({settings,stats,reflection}));return true;}catch{$('storage-note').hidden=false;return false;}}
+  function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
+  function totalQuestions(){return retry?retry.length:topic==='exam'?33:topic==='solfege'?16:settings.length;}
+  function score(){const result=C.score(records);$('score-count').textContent=`${result.correct} / ${result.total}`;$('score-percent').textContent=result.accuracy+'%';}
+  function updateClock(){const seconds=Math.floor((Date.now()-started)/1000);$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+  function setClock(){clearInterval(clock);clock=null;$('timer').hidden=!settings.timer;if(settings.timer){updateClock();if($('results').hidden)clock=setInterval(updateClock,1000);}}
+  function reset(){stopAudio();records=[];retry=null;plan=topic==='exam'?C.examPlan():[];audioPlan=C.shuffle([...C.SCALES.map(item=>({kind:'scales',id:item.id})),...C.CHORDS.map(item=>({kind:'chords',id:item.id}))]);started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();}
+  function setTopic(nextTopic){topic=nextTopic;reset();}
+  function next(){
+    stopAudio();const length=totalQuestions();if(length&&records.length>=length){showResults();return;}
+    let currentKind=topic==='exam'?plan[records.length]:topic;
+    const options=topic==='exam'?{...settings,accidentals:7,clef:currentKind==='notes'?(plan.slice(0,records.length+1).filter(k=>k==='notes').length%2?'treble':'bass'):'mixed'}:settings;
+    if(topic==='exam'&&currentKind==='listening'){const item=audioPlan[plan.slice(0,records.length+1).filter(k=>k==='listening').length-1];currentKind=item.kind;options.forcedItem=item.id;}
+    question=retry?retry[records.length]:C.createQuestion(currentKind,options,Math.random,question?.identity);graded=false;
+    render();window.scrollTo({top:0,behavior:'instant'});
+  }
+  function render(){
+    const q=question,audio=q.kind==='scales'||q.kind==='chords',solfege=q.kind==='solfege';
+    $('kind-label').textContent=ENGLISH[q.kind];$('question-count').textContent=totalQuestions()?`${solfege?'小節':'題目'} ${records.length+1} / ${totalQuestions()}`:'練習';
+    $('notation').hidden=audio;$('playback').hidden=!audio;$('prompt').textContent=q.prompt;$('answers').hidden=solfege;$('solfege-form').hidden=!solfege;
+    $('confirm-solfege').hidden=!solfege;$('next-button').hidden=true;$('feedback').className='feedback quiet';$('feedback').textContent=solfege?'依序填入四個唱名':'選擇答案';
+    $('explanation').hidden=true;$('explanation').open=false;$('answers').classList.toggle('listening',audio);$('answers').replaceChildren();
+    $('session-note').textContent=topic==='exam'?'音名 10 · 大調 8 · 小調 6 · 聽辨 9':solfege?'首調唱名，不提供起始音節。':'點選即作答';
+    if(!audio)renderStaff(q);
+    if(solfege){
+      $('solfege-fields').replaceChildren();for(let i=0;i<4;i++){const label=document.createElement('label');label.textContent='音符 '+(i+1);const input=document.createElement('input');input.name='syllable-'+i;input.maxLength=5;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('aria-label','第 '+(i+1)+' 個唱名');input.required=true;label.append(input);$('solfege-fields').append(label);}
+    }else{
+      q.options.forEach(option=>{const button=document.createElement('button');button.type='button';button.className='answer';button.dataset.answer=option.id;button.setAttribute('aria-label',audio?option.label:option.label+(q.kind==='major'?' 大調':q.kind==='minor'?' 小調':''));button.textContent=q.kind==='minor'?option.label.toLowerCase():option.label;
+        if(audio){const small=document.createElement('small');small.textContent=option.en;button.append(small);}button.onclick=()=>grade([option.id]);$('answers').append(button);});
+    }
+    score();
+  }
+  function renderStaff(q){
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 -65 640 345');svg.setAttribute('role','img');
+    const description=q.kind==='notes'?`${q.clef==='treble'?'高音':'低音'}譜號，一個待辨認音符`:q.kind==='solfege'?`${q.clef==='treble'?'高音':'低音'}譜號，${Math.abs(q.key.count)} 個${q.key.count<0?'降':'升'}記號，四個待填唱名的音符`:`${q.clef==='treble'?'高音':'低音'}譜號，${q.key.count===0?'無升降記號':Math.abs(q.key.count)+' 個'+(q.key.count>0?'升':'降')+'記號'}`;
+    svg.setAttribute('aria-label',description);
+    function el(tag,attrs,text){const node=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))node.setAttribute(k,v);if(text)node.textContent=text;svg.append(node);return node;}
+    for(let i=0;i<5;i++)el('line',{x1:28,x2:612,y1:45+i*26,y2:45+i*26,stroke:'currentColor','stroke-width':1.3});
+    if(q.clef==='treble')el('text',{x:43,y:149,'font-size':150,'font-family':'"Segoe UI Symbol","Noto Music",serif'},'𝄞');
+    else {el('path',{d:'M48 83c-19-26 23-45 38-16 16 33-16 68-44 78 29-19 39-43 35-62-4-22-31-22-29 0Z',fill:'currentColor'});el('circle',{cx:51,cy:76,r:6,fill:'currentColor'});el('circle',{cx:102,cy:58,r:3,fill:'currentColor'});el('circle',{cx:102,cy:84,r:3,fill:'currentColor'});}
+    function accidental(symbol,x,y){if(symbol==='♯'){el('path',{d:`M${x-4} ${y-15}v31M${x+4} ${y-18}v31`,stroke:'currentColor','stroke-width':1.8,fill:'none'});el('path',{d:`M${x-10} ${y-3}l20-4M${x-10} ${y+6}l20-4`,stroke:'currentColor','stroke-width':3.3,fill:'none'});}else if(symbol==='♭')el('path',{d:`M${x-3} ${y-24}v33c22-11 15-26 0-12`,stroke:'currentColor','stroke-width':2.2,fill:'none','stroke-linejoin':'round'});}
+    if(q.key)C.signaturePositions(q.key.count,q.clef).forEach((position,i)=>accidental(q.key.count>0?'♯':'♭',133+i*25,45+position*13));
+    const notes=q.kind==='notes'?[q.note]:q.notation||[];
+    notes.forEach((note,i)=>{
+      const position=(q.clef==='treble'?38:26)-note.diatonic,y=45+position*13,x=q.kind==='notes'?342:285+i*85;
+      for(let p=-2;p>=position;p-=2)el('line',{x1:x-20,x2:x+20,y1:45+p*13,y2:45+p*13,stroke:'currentColor','stroke-width':1.3});
+      for(let p=10;p<=position;p+=2)el('line',{x1:x-20,x2:x+20,y1:45+p*13,y2:45+p*13,stroke:'currentColor','stroke-width':1.3});
+      if(note.accidental)accidental(note.accidental,x-25,y);
+      el('ellipse',{cx:x,cy:y,rx:13,ry:9,fill:'currentColor',transform:`rotate(-18 ${x} ${y})`});
+      const up=position>=4;el('line',{x1:x+(up?11:-11),x2:x+(up?11:-11),y1:y,y2:y+(up?-60:60),stroke:'currentColor','stroke-width':2});
+    });
+    if(q.kind==='solfege')el('line',{x1:612,x2:612,y1:45,y2:149,stroke:'currentColor','stroke-width':1.3});
+    $('notation').replaceChildren(svg);
+  }
+  function chips(item,root=60,down=false){const names=C.spelledNotes(item,root,down),degrees=down?[...item.degrees].reverse():item.degrees;return '<div class="note-chips">'+names.map((name,i)=>`<span class="note-chip">${name}<small>${degrees[i]}</small></span>`).join('')+'</div>';}
+  function labelsFor(q,answers){if(q.kind==='solfege')return answers.join(' – ');return answers.map(id=>q.options.find(o=>o.id===id)?.label||id).join('、');}
+  function grade(answers,revealed=false){
+    if(graded)return;stopAudio();graded=true;const correct=!revealed&&C.isCorrect(question,answers);records.push({question,answers:[...answers],correct,revealed});stats.total++;stats.correct+=Number(correct);save();score();
+    $('feedback').className='feedback'+(correct?'':' error');$('feedback').textContent=correct?'✓ 正確':`${revealed?'答案':'× 正確答案'}：${labelsFor(question,question.correct)}`;
+    if(question.kind==='solfege')document.querySelectorAll('#solfege-fields input').forEach((input,i)=>{input.disabled=true;input.className=C.isCorrect({...question,correct:[question.correct[i]]},[input.value])?'correct':'wrong';});
+    else document.querySelectorAll('.answer').forEach(button=>{button.disabled=true;button.classList.add(question.correct.includes(button.dataset.answer)?'is-correct':answers.includes(button.dataset.answer)?'is-wrong':'is-muted');});
+    $('confirm-solfege').hidden=true;$('next-button').hidden=false;$('next-button').textContent=totalQuestions()&&records.length>=totalQuestions()?'查看成績':'下一題 →';
+    $('explanation').hidden=false;$('explanation-text').textContent=question.explanation;$('answer-notes').innerHTML=question.item&&question.kind!=='solfege'?chips(question.item,question.root,question.down):'';
+  }
+  function showResults(){
+    stopAudio();clearInterval(clock);clock=null;$('practice').hidden=true;$('results').hidden=false;const result=C.score(records),wrong=records.filter(r=>!r.correct);
+    $('results').innerHTML=`<h2>${retry?'錯題重練':LABELS[topic]}完成</h2><p class="result-score">${result.correct} / ${result.total}</p><p class="quiet">正確率 ${result.accuracy}%${topic==='solfege'?' · 每小節全對得 1 分':''}</p><div id="breakdown" class="breakdown"></div><div class="result-actions"><button class="primary" type="button" id="again">重新練習</button>${wrong.length?'<button type="button" id="retry">只練錯題（'+wrong.length+'）</button>':''}</div><details><summary>查看作答紀錄</summary><div id="review-list"></div></details>`;
+    if(topic==='exam'){
+      for(const kind of ['notes','major','minor','listening']){const group=records.filter(r=>kind==='listening'?['scales','chords'].includes(r.question.kind):r.question.kind===kind),s=C.score(group);const span=document.createElement('span');span.textContent=`${kind==='listening'?'聽辨':LABELS[kind]} ${s.correct}/${s.total}`;$('breakdown').append(span);}
+    }
+    records.forEach((record,i)=>{const row=document.createElement('div');row.className='review-row';row.textContent=`${record.correct?'✓':'×'} ${i+1}. ${LABELS[record.question.kind]}：${labelsFor(record.question,record.question.correct)}`;const small=document.createElement('small');small.textContent=record.revealed?'已查看答案':`你的作答：${labelsFor(record.question,record.answers)}`;row.append(small);$('review-list').append(row);});
+    $('again').onclick=reset;if($('retry'))$('retry').onclick=()=>{retry=C.shuffle(wrong.map(r=>r.question));records=[];started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();};window.scrollTo({top:0,behavior:'instant'});
+  }
+  function openDialog(id){$('menu-dialog').close();$(id).showModal();}
+  $('menu-button').onclick=()=>$('menu-dialog').showModal();$('topic').onchange=e=>setTopic(e.target.value);$('next-button').onclick=next;
+  $('solfege-form').onsubmit=e=>{e.preventDefault();grade([...document.querySelectorAll('#solfege-fields input')].map(input=>input.value));};
+  $('open-guide').onclick=()=>openDialog('guide-dialog');$('open-settings').onclick=()=>{const form=$('settings-form');for(const[k,v]of Object.entries(settings)){const input=form.elements.namedItem(k);if(input.type==='checkbox')input.checked=v;else input.value=v;}$('volume-value').value=settings.volume+'%';$('tempo-value').value=settings.tempo+'%';openDialog('settings-dialog');};
+  $('settings-form').onsubmit=e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(e.currentTarget));for(const name of ['length','accidentals','volume','tempo'])raw[name]=Number(raw[name]);for(const name of ['noteAccidentals','timer'])raw[name]=e.currentTarget.elements.namedItem(name).checked;settings=C.cleanSettings(raw);save();$('settings-dialog').close();reset();};
+  $('settings-form').elements.namedItem('volume').oninput=e=>{settings.volume=Number(e.target.value);$('volume-value').value=settings.volume+'%';if(master)master.gain.setTargetAtTime(settings.volume/100*.6,context.currentTime,.02);save();};
+  $('settings-form').elements.namedItem('tempo').oninput=e=>{settings.tempo=Number(e.target.value);$('tempo-value').value=settings.tempo+'%';save();};
+  $('restart').onclick=()=>{$('menu-dialog').close();reset();};
+  $('reveal').onclick=()=>{$('menu-dialog').close();if(!graded&&$('results').hidden)grade([],true);};
+  $('finish-button').onclick=()=>{if(!records.length){toast('先完成一題，再查看成績。');return;}if(!totalQuestions()||confirm('提前結束並查看目前成績？'))showResults();};
+  document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
+  document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});if(dialog.id==='atlas-dialog')dialog.addEventListener('close',stopAudio);});
+  $('reflection').value=reflection;$('reflection').oninput=e=>{reflection=e.target.value;$('reflection-status').textContent=save()?'已自動儲存在本機':'本機儲存失敗，請勿關閉頁面。';};
+  $('open-atlas').onclick=()=>{
+    const descending={...C.SCALES[2],id:'melodic-down',name:'旋律小調（下行）',en:'Melodic minor ↓',down:true,tip:'下行回到自然小調，兩者的音完全相同。'};$('atlas-body').replaceChildren();
+    [...C.SCALES,descending,...C.CHORDS].forEach(item=>{const section=document.createElement('section');section.className='reference-section';section.innerHTML=`<div class="reference-head"><h3>${item.name}</h3><button type="button" aria-label="播放${item.name}">播放</button></div>${chips(item,60,item.down)}<p class="quiet">${item.tip}</p>`;section.querySelector('button').onclick=e=>{if(atlasButton===e.currentTarget&&playing){stopAudio();return;}const notes=item.intervals.map(n=>n+60);if(item.down)notes.reverse();play(notes,e.currentTarget);};$('atlas-body').append(section);});openDialog('atlas-dialog');
+  };
+
+  async function getAudio(){
+    if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error('此瀏覽器不支援聲音合成，請使用新版 Safari、Chrome 或 Edge。');context=new Audio();master=context.createGain();master.gain.value=settings.volume/100*.6;const limiter=context.createDynamicsCompressor();limiter.threshold.value=-9;limiter.knee.value=8;limiter.ratio.value=5;master.connect(limiter);limiter.connect(context.destination);wave=context.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.35,.16,.08,.04,.015]));}
+    if(context.state!=='running')await context.resume();if(context.state!=='running')throw new Error('聲音尚未啟用，請再點一次播放。');return context;
+  }
+  function stopAudio(){
+    playToken++;timers.forEach(clearTimeout);timers=[];for(const{osc,gain}of activeNodes){try{gain.gain.cancelScheduledValues(context.currentTime);gain.gain.setTargetAtTime(.0001,context.currentTime,.008);osc.stop(context.currentTime+.04);}catch{}}activeNodes=[];playing=false;
+    $('play-button').setAttribute('aria-label','播放題目');$('play-button').querySelector('use').setAttribute('href','#i-play');$('phase').textContent=settings.playback==='both'?'先逐音，再一起播放':settings.playback==='sequence'?'逐音播放':'同時播放';if(atlasButton){atlasButton.textContent='播放';atlasButton=null;}
+  }
+  function scheduleNote(ctx,event,start){
+    const osc=ctx.createOscillator(),gain=ctx.createGain();osc.setPeriodicWave(wave);osc.frequency.value=440*2**((event.midi-69)/12);const at=start+event.at,amplitude=.34/Math.sqrt(event.voices);
+    gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(amplitude,at+.012);gain.gain.exponentialRampToValueAtTime(amplitude*.48,at+.14);gain.gain.exponentialRampToValueAtTime(.0001,at+event.duration+.18);osc.connect(gain);gain.connect(master);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();activeNodes=activeNodes.filter(node=>node.osc!==osc);};activeNodes.push({osc,gain});osc.start(at);osc.stop(at+event.duration+.2);
+  }
+  async function play(notes,button=null){
+    stopAudio();const token=playToken;try{const ctx=await getAudio();if(token!==playToken)return;playing=true;atlasButton=button;if(button)button.textContent='停止';$('play-button').setAttribute('aria-label','停止播放');$('play-button').querySelector('use').setAttribute('href','#i-stop');
+      const playback=C.planPlayback(notes,settings.tempo,settings.playback),start=ctx.currentTime+.045;playback.events.forEach(event=>scheduleNote(ctx,event,start));playback.phases.forEach(phase=>timers.push(setTimeout(()=>{if(token===playToken)$('phase').textContent=phase.name==='sequence'?'逐音播放中…':'同時播放中…';},(phase.at+.045)*1000)));timers.push(setTimeout(()=>{if(token===playToken)stopAudio();},(playback.duration+.045)*1000));
+    }catch(error){if(token===playToken){stopAudio();toast(error.message||'無法播放聲音，請再試一次。');}}
+  }
+  $('play-button').onclick=()=>playing?stopAudio():play(question.notes);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')stopAudio();if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('results').hidden)return;
+    const control=e.target.closest('button,a');if(control&&!control.classList.contains('answer')&&(e.key==='Enter'||e.code==='Space'))return;
+    if(e.key==='Enter'&&graded){e.preventDefault();next();}else if(e.code==='Space'&&question.notes&&question.kind!=='solfege'){e.preventDefault();playing?stopAudio():play(question.notes);}else if(!graded&&['notes','major','minor'].includes(question.kind)&&/^[a-g]$/i.test(e.key)){e.preventDefault();grade([e.key.toUpperCase()]);}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});window.addEventListener('pagehide',stopAudio);reset();
+})();

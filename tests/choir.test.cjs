@@ -99,3 +99,30 @@ test('Schedule logo is after Chorale, with legacy custom-link IDs preserved',()=
   const schedule=read('Schedule.html');assert.match(schedule,/Chorale <\/a>\s*<a id="music-theory-link" href="MusicTheory.html"/);
   assert.match(schedule,/link\.id === 'music-theory-link' \? 'built-in-music-theory' : `built-in-\$\{builtInIndex\+\+\}`/);assert.equal((schedule.match(/id="music-theory-link"/g)||[]).length,1);
 });
+
+
+test('practice has no personal-site navigation or answer reveal control',()=>{
+  assert.doesNotMatch(html,/href=["'][^"']*(?:Schedule|Games|index)\.html/i);
+  assert.doesNotMatch(html,/id="reveal"/);
+  assert.ok(!scripts[1].includes("$('reveal')"), 'removed reveal control must have no startup handler');
+  assert.match(html,/id="skip-button"/);
+});
+
+test('wrong answers stay retryable, correct answers advance once, skips retain first-attempt scoring',()=>{
+  const source=read('music/app.js');
+  const grading=source.slice(source.indexOf('  function completeQuestion('),source.indexOf('  function showResults('));
+  function setup(kind='notes'){
+    const elements=new Map(),pending=[],buttons=['C','D'].map(answer=>({dataset:{answer},disabled:false,classList:{toggle(){}}}));
+    const inputs=Array.from({length:4},()=>({value:'wrong',disabled:false,focus(){}}));
+    const get=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);};
+    const context={C:core,$:get,document:{querySelectorAll:selector=>selector.includes('input')?inputs:buttons},stopAudio(){},save(){},score(){},next(){context.advanced++;},advanced:0,setTimeout:fn=>{pending.push(fn);return pending.length;}};
+    vm.createContext(context);
+    vm.runInContext('let graded=false,attempts=[],records=[],stats={total:0,correct:0},advanceTimer=null;let question='+JSON.stringify({kind,correct:kind==='notes'?['C']:['Do','Re','Mi','Fa']})+';'+grading,context);
+    return {context,elements,buttons,inputs,pending,run:code=>vm.runInContext(code,context)};
+  }
+  const retry=setup();retry.run("grade(['D'])");assert.equal(retry.run('records.length'),0);assert.equal(retry.pending.length,0);assert.ok(retry.buttons.every(button=>!button.disabled));assert.doesNotMatch(retry.elements.get('feedback').textContent,/正確答案|C/);
+  retry.run("grade(['C'])");assert.equal(retry.run('records.length'),1);assert.equal(retry.run('records[0].correct'),false);assert.equal(retry.run('records[0].attempts'),2);assert.equal(retry.pending.length,1);retry.run("grade(['C']);skipQuestion()");assert.equal(retry.run('records.length'),1);retry.pending[0]();assert.equal(retry.context.advanced,1);
+  const first=setup();first.run("grade(['C'])");assert.equal(first.run('stats.correct'),1);
+  const skip=setup();skip.run('skipQuestion()');assert.equal(skip.run('records[0].skipped'),true);assert.equal(skip.run('stats.correct'),0);assert.equal(skip.context.advanced,1);
+  const solfege=setup('solfege');solfege.run("grade(['wrong','wrong','wrong','wrong'])");assert.ok(solfege.inputs.every(input=>!input.disabled));assert.equal(solfege.run('records.length'),0);solfege.inputs.forEach((input,i)=>input.value=['Do','Re','Mi','Fa'][i]);solfege.run("grade(['Do','Re','Mi','Fa'])");assert.equal(solfege.pending.length,1);
+});

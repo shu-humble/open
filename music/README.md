@@ -23,3 +23,5 @@ The mock exam has 10 note-name questions (five per clef), 8 major-key questions,
 Natural minor descending and classical melodic minor descending share one answer because their pitches are identical. Key-signature questions explicitly specify major or minor; enharmonic spellings are not interchangeable answers to written key signatures. All 21 spelled note choices are displayed consistently rather than sampled distractors.
 
 Only settings, aggregate practice counts, and the optional reflection draft are stored in the browser. Audio contexts are created on a playback gesture. Leaving the page, changing questions, or stopping playback cancels scheduled sound. The timer runs only when enabled.
+
+Correct answers advance automatically. Incorrect answers keep the question active without revealing the solution; students can retry or skip. Scores count first-attempt correctness, and skipped questions count as incorrect. Answer review is available after the session ends. The practice page has no link back to Schedule or other personal-site pages.

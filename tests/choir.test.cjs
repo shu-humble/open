@@ -114,7 +114,7 @@ test('every attempt is counted, wrong options remain red, and correct feedback l
   function setup(kind='notes'){
     const elements=new Map(),pending=[],buttons=['C','D','E'].map(answer=>{const classes=new Set();return {dataset:{answer},disabled:false,classes,classList:{toggle(name,enabled){if(enabled)classes.add(name);else classes.delete(name);}}};});
     const inputs=Array.from({length:4},()=>({value:'wrong',disabled:false,focus(){}}));
-    const get=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);};
+    const get=id=>{if(!elements.has(id))elements.set(id,{replaceChildren(){}});return elements.get(id);};
     const context={C:core,$:get,document:{querySelectorAll:selector=>selector.includes('input')?inputs:buttons},stopAudio(){},save(){},score(){},next(){context.advanced++;},advanced:0,setTimeout:(fn,delay)=>{context.delay=delay;pending.push(fn);return pending.length;}};
     vm.createContext(context);
     vm.runInContext('let graded=false,attempts=[],records=[],stats={total:0,correct:0},advanceTimer=null;let question='+JSON.stringify({kind,correct:kind==='notes'?['C']:['Do','Re','Mi','Fa']})+';'+grading,context);
@@ -187,4 +187,25 @@ test('ending a session includes attempts on the current unfinished question',()=
   const button={},context={$:()=>button,records:[],attempts:[['wrong'],['wrong']],graded:false,totalQuestions:()=>5,confirm:()=>true,toast(){},completeQuestion:()=>context.completed++,showResults:()=>context.shown++,completed:0,shown:0};
   vm.runInNewContext(handler,context);button.onclick();assert.equal(context.completed,1);assert.equal(context.shown,1);
   context.confirm=()=>false;button.onclick();assert.equal(context.completed,1);
+});
+
+test('visual hints align note names, syllables and degrees with altered-note frames',()=>{
+  const make=tag=>({tag,children:[],append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){}});
+  const container=make('div'),source=read('music/app.js');
+  const render=vm.runInNewContext(source.slice(source.indexOf('  function renderHint('),source.indexOf('  function grade('))+';renderHint;',{C:core,$:()=>container,document:{createElement:make}});
+  render({kind:'chords'},'hint');
+  const charts=container.children.slice(1);
+  assert.equal(charts.length,4);
+  const minorRows=charts[1].children[1].children[0].children;
+  assert.deepEqual(minorRows.map(row=>row.children[2].textContent),['E♭','Me','♭3']);
+  assert.ok(minorRows.every(row=>row.children[2].className==='flat'));
+  const augmentedRows=charts[2].children[1].children[0].children;
+  assert.deepEqual(augmentedRows.map(row=>row.children[3].textContent),['G♯','Si','♯5']);
+  assert.ok(augmentedRows.every(row=>row.children[3].className==='sharp'));
+  render({kind:'scales'},'hint');
+  assert.equal(container.children.length,7);
+  const descending=container.children[6].children[1].children[0].children;
+  assert.deepEqual(descending[0].children.slice(1).map(cell=>cell.textContent),['C','B♭','A♭','G','F','E♭','D','C']);
+  assert.deepEqual(descending[2].children.slice(1).map(cell=>cell.textContent),['1','♭7','♭6','5','4','♭3','2','1']);
+  render({kind:'scales'},'');assert.equal(container.children.length,0);
 });

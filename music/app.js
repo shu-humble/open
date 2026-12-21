@@ -19,7 +19,7 @@
   function score(){const pending=attempts.length&&!graded?[{attemptResults:attempts.map(answer=>C.isCorrect(question,answer))}]:[];const result=C.score([...records,...pending]);$('score-count').textContent=`${result.correct} / ${result.total}`;$('score-percent').textContent=result.accuracy+'%';}
   function updateClock(){const seconds=Math.floor((Date.now()-started)/1000);$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
   function setClock(){clearInterval(clock);clock=null;$('timer').hidden=!settings.timer;if(settings.timer){updateClock();if($('results').hidden)clock=setInterval(updateClock,1000);}}
-  function reset(){stopAudio();records=[];retry=null;plan=topic==='exam'?C.examPlan():[];audioPlan=C.shuffle([...C.SCALES.map(item=>({kind:'scales',id:item.id})),...C.CHORDS.map(item=>({kind:'chords',id:item.id}))]);started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();}
+  function reset(){$('home-view').hidden=true;$('practice-layout').hidden=false;$('practice-layout').classList.remove('is-results');stopAudio();records=[];retry=null;plan=topic==='exam'?C.examPlan():[];audioPlan=C.shuffle([...C.SCALES.map(item=>({kind:'scales',id:item.id})),...C.CHORDS.map(item=>({kind:'chords',id:item.id}))]);started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();}
   function setTopic(nextTopic){topic=nextTopic;reset();}
   function next(){
     clearTimeout(advanceTimer);advanceTimer=null;attempts=[];
@@ -33,7 +33,7 @@
       const pool=C.practicePool(bankSelection,topic,settings);
       if(!pool.length){
         question=null;
-        $('practice').hidden=true;$('results').hidden=false;
+        $('practice').hidden=true;$('results').hidden=false;$('practice-layout').classList.add('is-results');
         $('results').innerHTML='<h2>這個項目沒有可練習的題目</h2><p class="quiet">請勾選題庫項目，或放寬練習設定的譜號、調號範圍與唱名調式。</p><button type="button" id="edit-bank" class="primary">調整題庫</button>';
         $('edit-bank').onclick=openBank;
         score();return;
@@ -50,7 +50,7 @@
     $('kind-label').textContent=ENGLISH[q.kind];$('question-count').textContent=totalQuestions()?`${solfege?'小節':'題目'} ${records.length+1} / ${totalQuestions()}`:'練習';
     $('notation').hidden=audio;$('playback').hidden=!audio;$('prompt').textContent=q.prompt;$('answers').hidden=solfege;$('solfege-form').hidden=!solfege;
     $('confirm-solfege').hidden=!solfege;$('skip-button').disabled=false;$('feedback').className='feedback quiet';$('feedback').textContent=solfege?'依序填入四個唱名':'選擇答案';
-    $('retry-hint').hidden=true;$('retry-hint').textContent='';
+    $('retry-hint').hidden=true;$('retry-hint').replaceChildren();
     $('explanation').hidden=true;$('explanation').open=false;$('answers').classList.toggle('listening',audio);$('answers').replaceChildren();
     $('session-note').textContent=topic==='custom'?'自選題庫 · 答錯看提示重試 · 可跳過 · 每次答錯都計次':topic==='exam'?'音名 10 · 大調 8 · 小調 6 · 聽辨 9':solfege?'首調唱名，不提供起始音節。':'答對自動換題 · 答錯重試 · 可跳過 · 每次答錯都計次';
     if(!audio)renderStaff(q);
@@ -125,6 +125,30 @@
     const rows=bank.map(item=>item.name+'：'+item.degrees.join(' – ')+'\n'+item.solfege.join(' – ')+'\n'+item.tip);
     return heading+'\n\n'+rows.join('\n\n')+'\n\n唱名以根音／主音為 Do；實際題目可能移調。可再播放一次比較。';
   }
+  function renderHint(q,text){
+    const container=$('retry-hint');container.replaceChildren();
+    if(!text)return;
+    if(!['scales','chords'].includes(q.kind)){
+      const copy=document.createElement('p');copy.className='hint-copy';copy.textContent=text;container.append(copy);return;
+    }
+    const intro=document.createElement('p');intro.className='hint-copy';
+    intro.textContent='以 C 為共同主音，比較音名、唱名和級數。藍框標示降音，綠框標示升音；實際題目可能移調。';container.append(intro);
+    const bank=q.kind==='chords'?C.CHORDS:[...C.SCALES,{...C.SCALES.find(item=>item.id==='natural'),name:'旋律小調（下行）',en:'Melodic minor ↓',down:true}];
+    for(const item of bank){
+      const section=document.createElement('section');section.className='hint-chart';
+      const title=document.createElement('h3');title.textContent=item.name+' · '+item.en;section.append(title);
+      const notes=C.spelledNotes(item,60,item.down);
+      const syllables=item.down?[...item.solfege].reverse():item.solfege;
+      const degrees=item.down?[...item.degrees].reverse():item.degrees;
+      const wrap=document.createElement('div');wrap.className='hint-table-wrap';
+      const table=document.createElement('table');table.setAttribute('aria-label',item.name+' 音名唱名級數對照');
+      for(const [label,values] of [['音名',notes],['唱名',syllables],['級數',degrees]]){
+        const row=document.createElement('tr');const heading=document.createElement('th');heading.scope='row';heading.textContent=label;row.append(heading);
+        values.forEach((value,index)=>{const cell=document.createElement('td');cell.textContent=value;cell.className=degrees[index].includes('♭')?'flat':degrees[index].includes('♯')?'sharp':'';row.append(cell);});table.append(row);
+      }
+      wrap.append(table);section.append(wrap);const tip=document.createElement('p');tip.textContent=item.down?'下行回到自然小調，音與自然小調下行相同。':item.tip;section.append(tip);container.append(section);
+    }
+  }
   function grade(answers){
     if(graded)return;
     stopAudio();
@@ -132,7 +156,7 @@
     const correct=C.isCorrect(question,answers);
     stats.total++;stats.correct+=Number(correct);save();score();
     const hint=correct?'':(keySignatureHint(question)||listeningHint(question));
-    $('retry-hint').textContent=hint;
+    renderHint(question,hint);
     $('retry-hint').hidden=!hint;
     $('feedback').className='feedback'+(correct?'':' error');
     $('feedback').textContent=correct?'✓ 正確，下一題…':`× 再試一次（本題已錯 ${attempts.length} 次），或按跳過。`;
@@ -164,23 +188,26 @@
   }
   function showResults(){
     clearTimeout(advanceTimer);advanceTimer=null;
-    stopAudio();clearInterval(clock);clock=null;$('practice').hidden=true;$('results').hidden=false;const result=C.score(records),wrong=records.filter(r=>!r.correct||r.attemptResults.some(result=>!result));
+    stopAudio();clearInterval(clock);clock=null;$('practice').hidden=true;$('results').hidden=false;$('practice-layout').classList.add('is-results');const result=C.score(records),wrong=records.filter(r=>!r.correct||r.attemptResults.some(result=>!result));
     $('results').innerHTML=`<h2>${retry?'錯題重練':LABELS[topic]}完成</h2><p class="result-score">${result.correct} / ${result.total}</p><p class="quiet">每次作答正確率 ${result.accuracy}%${topic==='solfege'?' · 每小節全對得 1 分':''}</p><div id="breakdown" class="breakdown"></div><div class="result-actions"><button class="primary" type="button" id="again">重新練習</button>${wrong.length?'<button type="button" id="retry">只練錯題（'+wrong.length+'）</button>':''}</div><details><summary>查看作答紀錄</summary><div id="review-list"></div></details>`;
     if(topic==='exam'){
       for(const kind of ['notes','major','minor','listening']){const group=records.filter(r=>kind==='listening'?['scales','chords'].includes(r.question.kind):r.question.kind===kind),s=C.score(group);const span=document.createElement('span');span.textContent=`${kind==='listening'?'聽辨':LABELS[kind]} ${s.correct}/${s.total}`;$('breakdown').append(span);}
     }
     records.forEach((record,i)=>{const row=document.createElement('div');row.className='review-row';row.textContent=`${record.correct?'✓':'×'} ${i+1}. ${LABELS[record.question.kind]}：${labelsFor(record.question,record.question.correct)}`;const small=document.createElement('small');small.textContent=record.skipped?'已跳過':`作答 ${record.attempts} 次 · 答錯 ${record.attemptResults.filter(result=>!result).length} 次`;row.append(small);$('review-list').append(row);});
-    $('again').onclick=reset;if($('retry'))$('retry').onclick=()=>{retry=C.shuffle(wrong.map(r=>r.question));records=[];started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();};window.scrollTo({top:0,behavior:'instant'});
+    $('again').onclick=reset;if($('retry'))$('retry').onclick=()=>{$('practice-layout').classList.remove('is-results');retry=C.shuffle(wrong.map(r=>r.question));records=[];started=Date.now();$('practice').hidden=false;$('results').hidden=true;setClock();next();};window.scrollTo({top:0,behavior:'instant'});
   }
   function openDialog(id){$('menu-dialog').close();$(id).showModal();}
   function openBank(){
+    stopAudio();clearTimeout(advanceTimer);advanceTimer=null;clearInterval(clock);clock=null;
+    $('home-view').hidden=false;$('practice-layout').hidden=true;question=null;
+    window.scrollTo({top:0,behavior:'instant'});
     $('bank-options').replaceChildren();$('bank-error').textContent='';
     $('custom-length').value=String(customLength);
     for(const kind of ['notes','major','minor','scales','chords','solfege']){
-      const group=document.createElement('details');group.className='bank-group';
-      group.open=['scales','chords'].includes(kind);
+      const group=document.createElement('section');group.className='bank-group';
+
       const entries=C.BANK.filter(entry=>entry.kind===kind);
-      const summary=document.createElement('summary');summary.textContent=LABELS[kind]+'（'+entries.length+' 項）';group.append(summary);
+      const summary=document.createElement('h3');summary.textContent=LABELS[kind]+'（'+entries.length+' 項）';group.append(summary);
       const items=document.createElement('div');items.className='bank-items';
       for(const entry of entries){
         const label=document.createElement('label');label.className='check';
@@ -193,7 +220,7 @@
       }
       group.append(items);$('bank-options').append(group);
     }
-    openDialog('bank-dialog');
+
   }
   $('open-bank').onclick=openBank;
   $('bank-all').onclick=()=>document.querySelectorAll('#bank-options input').forEach(input=>input.checked=true);
@@ -203,7 +230,7 @@
     const selected=[...document.querySelectorAll('#bank-options input:checked')].map(input=>input.value);
     if(!selected.length){$('bank-error').textContent='請至少勾選一個要練習的項目。';return;}
     bankSelection=C.cleanBank(selected);customLength=Number($('custom-length').value);save();
-    $('bank-dialog').close();$('topic').value='custom';setTopic('custom');
+    $('topic').value='custom';setTopic('custom');
   };
   $('menu-button').onclick=()=>$('menu-dialog').showModal();$('topic').onchange=e=>setTopic(e.target.value);$('skip-button').onclick=skipQuestion;
   $('solfege-form').onsubmit=e=>{e.preventDefault();grade([...document.querySelectorAll('#solfege-fields input')].map(input=>input.value));};
@@ -255,5 +282,5 @@
     const control=e.target.closest('button,a');if(control&&!control.classList.contains('answer')&&(e.key==='Enter'||e.code==='Space'))return;
     if(e.code==='Space'&&question.notes&&question.kind!=='solfege'){e.preventDefault();playing?stopAudio():play(question.notes);}else if(!graded&&['notes','major','minor'].includes(question.kind)&&/^[a-g]$/i.test(e.key)){e.preventDefault();grade([e.key.toUpperCase()]);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});window.addEventListener('pagehide',stopAudio);$('topic').value=topic;reset();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();});window.addEventListener('pagehide',stopAudio);$('topic').value=topic;openBank();
 })();

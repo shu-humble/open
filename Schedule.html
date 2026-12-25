@@ -2270,6 +2270,7 @@ body.focus-mode-active {
     }
 }
     </style>
+<link rel="stylesheet" href="schedule-shortcuts.css">
 </head>
 
 <body background="33.jpg">
@@ -5440,13 +5441,13 @@ body.focus-mode-active {
         });
     </script>
     <div class="social-sidebar">
-        <a href="https://mail.google.com/" target="_blank" title="Gmali"><img src="https://cdn-icons-png.flaticon.com/512/12868/12868600.png"></a>
-        <a href="https://www.facebook.com" target="_blank" title="Facebook"><img src="https://cdn-icons-png.flaticon.com/512/725/725289.png"></a>
-        <a href="https://www.instagram.com" target="_blank" title="Instagram"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram"></a>
-        <a href="https://twitter.com" target="_blank" title="X (Twitter)"><img src="https://cdn-icons-png.flaticon.com/128/5968/5968830.png" alt="X"></a>
-        <a href="https://www.reddit.com" target="_blank" title="Reddit"><img src="https://cdn-icons-png.flaticon.com/128/2335/2335326.png" alt="Reddit"></a>
-        <a href="https://discord.com/app" target="_blank" title="Discord"><img src="https://cdn-icons-png.flaticon.com/128/2335/2335279.png" alt="Discord"></a>
-        <a href="https://web.whatsapp.com" target="_blank" title="WhatsApp"><img src="https://cdn-icons-png.flaticon.com/512/16566/16566143.png" alt="WhatsApp"></a>
+        <a href="https://mail.google.com/" target="_blank" title="Gmali"><img src="assets/social-icons/gmail.svg"></a>
+        <a href="https://www.facebook.com" target="_blank" title="Facebook"><img src="assets/social-icons/facebook.svg"></a>
+        <a href="https://www.instagram.com" target="_blank" title="Instagram"><img src="assets/social-icons/instagram.svg" alt="Instagram"></a>
+        <a href="https://twitter.com" target="_blank" title="X (Twitter)"><img src="assets/social-icons/x.svg" alt="X"></a>
+        <a href="https://www.reddit.com" target="_blank" title="Reddit"><img src="assets/social-icons/reddit.svg" alt="Reddit"></a>
+        <a href="https://discord.com/app" target="_blank" title="Discord"><img src="assets/social-icons/discord.svg" alt="Discord"></a>
+        <a href="https://web.whatsapp.com" target="_blank" title="WhatsApp"><img src="assets/social-icons/whatsapp.svg" alt="WhatsApp"></a>
     </div>
 
     <script>
@@ -5469,7 +5470,7 @@ body.focus-mode-active {
                 { key: 'threads', name: 'Threads', url: 'https://www.threads.net/', icon: '' },
                 { key: 'bluesky', name: 'Bluesky', url: 'https://bsky.app/', icon: '' },
                 { key: 'messenger', name: 'Messenger', url: 'https://www.messenger.com/', icon: '' }
-            ];
+            ].map(item => ({ ...item, legacyIcon: item.icon, icon: 'assets/social-icons/' + ({'x':'x','google-chat':'googlechat'}[item.key] || item.key) + '.svg' }));
             const DEFAULT_KEYS = ['gmail', 'facebook', 'instagram', 'x', 'reddit', 'discord', 'whatsapp'];
             const COPY = {
                 zh: {
@@ -5507,7 +5508,7 @@ body.focus-mode-active {
                         if (!key && sameUrl(record.url, 'https://www.youtube.com/')) key = 'google-chat';
                         const item = catalogItem(key) || CATALOG.find(candidate => sameUrl(candidate.url, record.url));
                         if (!item || migrated.some(saved => saved.catalogKey === item.key)) return;
-                        const savedIcon = key === 'google-chat' && record.catalogKey === 'youtube' ? item.icon : String(record.icon || '').trim();
+                        const savedIcon = record.icon === item.legacyIcon ? item.icon : key === 'google-chat' && record.catalogKey === 'youtube' ? item.icon : String(record.icon || '').trim();
                         const icon = !savedIcon || validHttpUrl(savedIcon) || /^data:image\//i.test(savedIcon) ? savedIcon : item.icon;
                         migrated.push({ id: `catalog-${item.key}`, catalogKey: item.key, name: item.name, url: item.url, icon });
                     });
@@ -5539,6 +5540,7 @@ body.focus-mode-active {
                     anchor.target = '_blank';
                     anchor.rel = 'noopener noreferrer';
                     anchor.title = record.name;
+                    anchor.setAttribute('aria-label', record.name);
                     anchor.dataset.socialId = record.id;
                     const image = document.createElement('img');
                     image.alt = record.name;
@@ -6047,7 +6049,7 @@ body.focus-mode-active {
                     <span class="section-title">APP</span><br>
                     <a href="https://translate.google.com" class="link-logo" title="Google Translate - Translation Tool">Translate</a><br>
                   
-                    <a href="https://open.spotify.com/" title="Spotify"><img src="https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png" class="icon-img">Spotify</a><br>
+                    <a id="music-service-link" href="https://open.spotify.com/" title="Spotify"><img src="https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png" class="icon-img" alt=""><span>Spotify</span></a><br>
                     <a href="單字卡.html" title="Flashcard - Vocabulary Learning Cards"><img src="https://www.svgrepo.com/show/335618/quiz-submissions.svg" class="icon-img">Flashcard</a><br>
                     <a href="文章寫作.html" title="Article - Article Writing Tool"><img src="https://cdn-icons-png.flaticon.com/512/11170/11170760.png" class="icon-img">Article</a><br>
 
@@ -6203,7 +6205,7 @@ body.focus-mode-active {
                     <a href="https://satracker.glenbrook225.org/qr/checkin/704DD703-872D-4CCA-9044-5A01DFAA3D3A" title="Glenbrook Student Activities Check In">♟️</a><br>
                     <a href="https://classroom.google.com/c/NjE5MTgyODkwOTM1" title="Google Classroom">WLHS Club</a>
                        <a href="https://satracker.glenbrook225.org/qr/checkin/5E6BF509-D56C-428E-A606-0B7493083381" title="Glenbrook Student Activities Check In">🌍</a><br>
-                    Aotu Club<a href="https://www2.prodemand.com/Main/Index#|||||||||||||||||/Home" class="link-logo" title="帳號：gbnautomotive；密碼：vocational"></a><br>
+                    Auto Club<a id="auto-club-link" aria-label="開啟 Auto Club" href="https://www2.prodemand.com/Main/Index#|||||||||||||||||/Home" class="link-logo" title="帳號：gbnautomotive；密碼：vocational"></a><br>
                  
                     <a href="https://classroom.google.com/c/MjYyNTI1NDIyMzE2" title="Google Classroom">Track & Field</a>
                    <a href="https://satracker.glenbrook225.org" title="Glenbrook Student Activities Check In">🏃</a><br>
@@ -6812,5 +6814,6 @@ body.focus-mode-active {
     positionAddButton();
 })();
 </script>
+<script src="schedule-shortcuts.js"></script>
 </body>
 </html>

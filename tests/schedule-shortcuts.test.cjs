@@ -147,14 +147,19 @@ test('clipboard failure reports manual copy without claiming success', async () 
   assert.doesNotMatch(s.status.textContent, /已複製/);
 });
 
-test('all social icon SVGs use unified 64x64 colored rounded-square badge style', () => {
+test('social sidebar SVGs use unified 64x64 colored badge style and YT Music keeps its circular icon', () => {
   const dir = path.join(__dirname, '../assets/social-icons');
   const svgs = fs.readdirSync(dir).filter(name => name.endsWith('.svg'));
   assert.equal(svgs.length, 18);
   for (const file of svgs) {
     const svg = fs.readFileSync(path.join(dir, file), 'utf8');
     assert.doesNotMatch(svg, /#263b4a/i, `${file} still uses monochrome fill`);
-    assert.match(svg, /viewBox="0 0 64 64"/, `${file} should share unified 64x64 badge viewBox`);
-    assert.match(svg, /rx="14"/, `${file} should have rounded-square badge frame`);
+    if (file === 'youtubemusic.svg') {
+      assert.match(svg, /viewBox="0 0 24 24"/);
+      assert.match(svg, /#FF0000/i);
+    } else {
+      assert.match(svg, /viewBox="0 0 64 64"/, `${file} should share unified 64x64 badge viewBox`);
+      assert.match(svg, /rx="14"/, `${file} should have rounded-square badge frame`);
+    }
   }
 });

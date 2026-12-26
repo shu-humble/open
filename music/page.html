@@ -3,53 +3,687 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#edf0eb">
+<meta name="theme-color" content="#eef1ec">
 <meta name="description" content="合唱期末複習：音名、大小調調號、音階、三和弦與唱名。可離線使用。">
 <title>合唱複習｜調感</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23234b40'/%3E%3Cpath d='M27 42V19l23-5v23M27 24l23-5' fill='none' stroke='%23f4eddd' stroke-width='4'/%3E%3Cellipse cx='20' cy='44' rx='8' ry='6' fill='%23f4eddd'/%3E%3Cellipse cx='43' cy='39' rx='8' ry='6' fill='%23f4eddd'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#edf0eb;--panel:#fff;--ink:#202922;--muted:#606960;--line:#d2d8d0;--soft:#f6f7f4;--accent:#234b40;--selected:#e4eee6;--error:#a63224;--error-bg:#fff0eb;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Microsoft JhengHei","PingFang TC",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{cursor:pointer;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}button:hover:not(:disabled){background:var(--selected);border-color:var(--accent)}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #976129;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}a{color:var(--accent);text-underline-offset:4px}svg{display:block}.icon{width:23px;height:23px}.icon-button{display:grid;place-items:center;width:44px;padding:10px;border:0;background:transparent;flex-shrink:0}.topbar{display:flex;align-items:center;gap:16px;min-height:66px;padding:8px clamp(12px,3vw,40px);border-bottom:1px solid var(--line);background:var(--panel)}.home{display:grid;place-items:center;width:40px;height:44px;flex-shrink:0}.home svg{width:29px;height:29px;color:var(--accent)}.topic-picker{min-width:0;max-width:285px;border:0;background:transparent;font-size:17px;min-height:44px;padding:6px 24px 6px 0;font-weight:600}.score{margin-left:auto;display:flex;align-items:center;gap:23px;white-space:nowrap;font-size:17px;font-variant-numeric:tabular-nums}.score output{min-width:48px;text-align:center}.score time{font-size:14px;color:var(--muted)}main{width:min(850px,calc(100% - 32px));margin:28px auto 24px}.exercise{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.exercise-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 25px 0;font-size:13px;color:var(--muted)}.exercise-top h1{font-size:14px;font-weight:400;color:var(--muted)}.notation{display:grid;place-items:center;min-height:235px;padding:0 24px}.notation svg{width:min(100%,630px);height:auto;color:#111}.prompt{text-align:center;font-size:26px;font-weight:400;min-height:43px;margin:0 20px 25px}.answers{display:grid;gap:7px;padding:0 25px 24px;grid-template-columns:repeat(7,minmax(0,1fr))}.answer{display:grid;place-items:center;min-height:61px;padding:8px 4px;font-size:22px;background:linear-gradient(#fff,#f3f4f1);line-height:1.25}.answer.is-correct{border:2px solid var(--accent);background:var(--selected)}.answer.is-wrong{border-color:var(--error);background:var(--error-bg);color:var(--error)}.answer:disabled{opacity:1}.answer.is-muted{color:#747d74}.answers.listening{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.answers.listening .answer{font-size:17px;min-height:56px;padding:11px 10px}.answer small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}.playback{display:grid;justify-items:center;align-content:center;min-height:235px;gap:13px;padding:20px}.play{width:80px;height:80px;border:1px solid var(--accent);background:var(--accent);color:white;border-radius:50%;display:grid;place-items:center;padding:21px}.play svg{width:34px;height:34px}.play:hover:not(:disabled){background:#17392f;color:white}.phase{font-size:13px;color:var(--muted);min-height:20px}.question-footer{padding:16px 25px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);min-height:71px}.feedback{font-size:15px;color:var(--accent)}.feedback.error{color:var(--error)}.quiet{font-size:13px;color:var(--muted)}.primary{background:var(--accent);color:white;border-color:var(--accent);padding:9px 20px;white-space:nowrap}.primary:hover:not(:disabled){background:#17392f;color:white}.primary:disabled{opacity:.5}.explanation{padding:0 25px 18px;background:var(--soft);font-size:14px}.explanation summary{cursor:pointer;min-height:35px;padding-top:5px;color:var(--muted)}.explanation p{margin-top:8px;line-height:1.8}.underbar{display:flex;justify-content:space-between;gap:14px;margin:12px 2px;color:var(--muted);font-size:12px}.underbar button{border:0;background:none;font-size:12px;padding:0;min-height:28px;color:var(--muted);text-decoration:underline}.solfege-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 25px 25px}.solfege-fields label{display:grid;gap:6px;text-align:center;font-size:12px;color:var(--muted)}.solfege-fields input{min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--panel);text-align:center;padding:11px 5px;font-size:19px}.solfege-fields input.correct{border-color:var(--accent);background:var(--selected)}.solfege-fields input.wrong{border-color:var(--error);background:var(--error-bg)}dialog{width:min(550px,calc(100% - 28px));max-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0;color:var(--ink);box-shadow:0 15px 60px #15271d30}dialog::backdrop{background:#17261b60}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 22px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:20px;font-weight:600}.dialog-body{padding:20px 22px}.dialog-body h3{font-size:16px;margin:20px 0 9px}.dialog-body h3:first-child{margin-top:0}.dialog-body p{font-size:14px;line-height:1.8}.dialog-body p+p{margin-top:9px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;padding:15px 22px;border-top:1px solid var(--line)}.menu{width:min(300px,calc(100% - 28px));margin:75px 16px auto auto;padding:8px}.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;text-align:left;border-radius:5px;min-height:46px;font-size:15px}.menu hr{border:0;border-top:1px solid var(--line);margin:6px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px 14px}.field{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}.field select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:8px;font-size:15px}.field output{font-size:13px;font-weight:400;color:var(--muted);float:right}.field input[type=range]{accent-color:var(--accent);width:100%;margin:8px 0;height:25px}.check{display:flex;align-items:center;gap:9px;font-size:14px;min-height:44px}.check input{appearance:auto;accent-color:var(--accent);width:19px;height:19px;margin:0;flex-shrink:0}.check span{white-space:normal}.footnote{font-size:13px!important;color:var(--muted);margin-top:17px}.guide-list{display:grid;gap:12px;margin-top:12px}.guide-row{padding-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}.guide-row strong{font-weight:600}.guide-links{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;margin-top:5px}.reference-section{border-bottom:1px solid var(--line);padding:13px 0}.reference-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.reference-head h3{margin:0;font-size:16px}.reference-head button{font-size:13px;padding:5px 12px;min-height:36px}.note-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.note-chip{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font-size:14px;min-width:35px;text-align:center}.note-chip small{display:block;font-size:11px;color:var(--muted)}textarea{width:100%;min-height:130px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical;font-size:15px}.result{padding:25px;border:1px solid var(--line);background:var(--panel);border-radius:12px}.result h2{font-size:24px;font-weight:500}.result-score{font-size:42px;margin:12px 0;color:var(--accent);font-variant-numeric:tabular-nums}.result-actions{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}.review-row{border-top:1px solid var(--line);padding:12px 0;font-size:14px}.review-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.breakdown{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:10px 17px;max-width:calc(100% - 24px);border-radius:7px;font-size:14px;z-index:5}.empty{padding:15px;font-size:14px;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(min-height:850px) and (min-width:721px){main{margin-top:45px}.notation,.playback{min-height:285px}.prompt{margin-bottom:30px}.answer{min-height:67px}}
-@media(max-width:720px){.topbar{gap:10px;padding:7px 10px;flex-wrap:wrap;min-height:61px}.home{width:30px}.home svg{width:25px}.topic-picker{font-size:15px;max-width:calc(100% - 54px);flex:1;padding-right:12px}.score{gap:12px;font-size:14px}.score output{min-width:35px}.score time{font-size:12px}.topbar>.icon-button{width:36px;min-height:40px;padding:8px}main{width:calc(100% - 20px);margin:16px auto}.exercise-top{padding:14px 16px 0;font-size:12px}.exercise-top h1{font-size:12px}.notation,.playback{min-height:205px}.notation{padding:0 10px}.prompt{font-size:23px;margin:0 12px 20px}.answers{padding:0 13px 18px;gap:5px}.answer{min-height:52px;font-size:20px;padding:6px 2px}.answers.listening{gap:7px}.answers.listening .answer{font-size:15px;min-height:57px;padding:10px 7px}.answer small{font-size:11px}.question-footer{padding:13px 16px;min-height:70px}.feedback{font-size:14px}.quiet{font-size:12px}.explanation{padding:0 16px 16px;font-size:13px}.solfege-fields{gap:8px;padding:0 16px 20px}.solfege-fields input{font-size:17px}.dialog-head{padding:12px 17px}.dialog-body{padding:17px}.dialog-actions{padding:13px 17px}.form-grid{gap:14px 10px}.field{font-size:13px}.field select{font-size:14px}.result{padding:20px 16px}.underbar{font-size:11px}.menu{margin-top:68px}.score{order:4;flex-basis:100%;margin:0;justify-content:center;min-height:24px}.score time{position:absolute;left:15px}.score output{min-width:55px}.topbar{row-gap:2px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-.retry-hint{padding:14px 25px;border-top:1px solid var(--line);background:#fff8e7;color:#59431c;font-size:14px;line-height:1.8;white-space:pre-line}
-.bank-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.bank-group{border-bottom:1px solid var(--line);padding:10px 0}.bank-group summary{cursor:pointer;font-weight:600;padding:6px 0}.bank-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.bank-items .check{font-size:13px}.bank-group button{font-size:12px;margin:6px 6px 6px 0;padding:5px 10px;min-height:32px}#bank-dialog .field{margin-top:16px}@media(max-width:600px){.topbar{gap:8px}.score{gap:8px;font-size:14px}.topic-picker{font-size:14px;width:40%;}.bank-items{grid-template-columns:1fr}}
-main{width:min(1460px,calc(100% - 40px))}.home-view{max-width:1260px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}.home-view h1{font-size:28px}.home-view .dialog-head{padding:24px}.home-view .dialog-body{padding:20px 24px}.home-view .dialog-actions{position:sticky;bottom:0;background:var(--panel);z-index:5;box-shadow:0 -4px 12px #2029220a}#bank-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.bank-group{border:1px solid var(--line);padding:14px;border-radius:8px;align-self:start}.bank-group h3{font-size:16px;margin:0}.practice-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:24px;align-items:start}.practice-column{min-width:0}.hint-sidebar{position:sticky;top:20px;max-height:calc(100dvh - 40px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.hint-sidebar h2{font-size:20px;margin-bottom:10px}.hint-sidebar:has(.retry-hint:not([hidden])){border-color:#b99038;box-shadow:0 0 0 2px #e8c96540}.hint-sidebar:has(.retry-hint:not([hidden])) #hint-intro{display:none}.hint-sidebar .retry-hint{padding:0;border:0;background:none;white-space:normal}.hint-copy{white-space:pre-line;background:#fff8e7;padding:12px;border-radius:6px;font-size:14px}.hint-chart{margin:16px 0;border-bottom:1px solid var(--line);padding-bottom:14px}.hint-chart h3{font-size:15px;margin:0 0 8px}.hint-chart p{font-size:12px;color:var(--muted);margin-top:8px}.hint-table-wrap{overflow-x:auto}.hint-chart table{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px;text-align:center;white-space:nowrap}.hint-chart th{font-weight:400;text-align:left;color:var(--muted)}.hint-chart td{min-width:25px;padding:4px 2px}.hint-chart td.flat{background:#eaf3ff;outline:1px solid #4b8bc6}.hint-chart td.sharp{background:#eff8e6;outline:1px solid #70a14d}.practice-layout.is-results{grid-template-columns:1fr}.practice-layout.is-results .hint-sidebar{display:none}@media(max-width:1050px){#bank-options{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-layout{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px}}@media(max-width:760px){main{width:calc(100% - 24px);margin-top:16px}#bank-options{grid-template-columns:1fr}.practice-layout{display:flex;flex-direction:column}.practice-column,.hint-sidebar{width:100%}.hint-sidebar{position:static;order:-1;max-height:38dvh}.home-view .dialog-body{padding:16px}.bank-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{
+  --bg:#eef1ec;
+  --panel:#ffffff;
+  --ink:#1d2720;
+  --muted:#5c665d;
+  --line:#d3dad1;
+  --soft:#f6f8f5;
+  --accent:#214d40;
+  --accent-hover:#17392f;
+  --selected:#e3efe7;
+  --gold:#a87922;
+  --gold-bg:#fff9ea;
+  --error:#a63224;
+  --error-bg:#fff0eb;
+  --shadow:0 6px 24px rgba(24,40,31,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,input,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);transition:background .15s,border-color .15s,transform .08s}
+button:hover:not(:disabled){background:var(--selected);border-color:var(--accent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #976129;outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent);text-underline-offset:4px}
+svg{display:block}
+.icon{width:20px;height:20px}
+.icon-button{display:grid;place-items:center;width:40px;min-height:40px;padding:8px;border:1px solid transparent;border-radius:9px;background:transparent;flex-shrink:0}
+.icon-button:hover{background:var(--soft);border-color:var(--line)}
+
+/* Top Navigation Bar */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  min-height:62px;padding:8px clamp(12px,3vw,32px);
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.brand-home{
+  display:inline-flex;align-items:center;gap:9px;
+  min-height:40px;padding:5px 10px 5px 6px;
+  border:0;border-radius:10px;background:transparent;
+  font-weight:700;font-size:16px;color:var(--ink);white-space:nowrap;
+}
+.brand-home:hover{background:var(--soft)}
+.brand-badge{
+  display:grid;place-items:center;width:32px;height:32px;
+  border-radius:9px;background:var(--accent);color:#f4eddd;flex-shrink:0;
+}
+.brand-badge svg{width:19px;height:19px}
+.topic-picker{
+  min-width:0;max-width:250px;min-height:38px;
+  padding:5px 10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--soft);font-size:14.5px;font-weight:600;cursor:pointer;
+}
+.topic-picker:hover{border-color:var(--accent)}
+.top-pill-btn{
+  min-height:38px;padding:6px 12px;border-radius:9px;
+  font-size:14px;font-weight:600;white-space:nowrap;background:var(--panel);
+}
+body.is-home #open-bank,
+body.is-home .topic-picker,
+body.is-home .score{display:none}
+.topbar-spacer{flex:1}
+.score{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:4px 10px;border:1px solid var(--line);border-radius:999px;
+  background:var(--soft);white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;
+}
+.score output{font-weight:700}
+.score #score-percent{
+  padding:2px 8px;border-radius:999px;
+  background:var(--selected);color:var(--accent);
+}
+.score time{font-size:13px;color:var(--muted);padding-right:4px;border-right:1px solid var(--line)}
+.top-tools{display:flex;align-items:center;gap:6px}
+
+main{width:min(1180px,calc(100% - 32px));margin:22px auto 36px}
+
+/* Home Dashboard */
+.home-view{display:grid;gap:20px}
+.home-hero{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:24px;box-shadow:var(--shadow);
+}
+.home-hero-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.home-hero-head h1{font-size:clamp(22px,3vw,27px);font-weight:700;letter-spacing:-.01em}
+.featured-modes{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:16px}
+.featured-card{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  padding:18px 20px;border:1px solid var(--line);border-radius:13px;background:var(--soft);
+}
+.featured-card.is-primary-card{
+  background:linear-gradient(145deg,#f3f8f4,#e7f1eb);
+  border-color:#b8cfc2;
+}
+.featured-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.featured-card h2{font-size:19px;font-weight:700}
+.featured-card p{font-size:13.5px;color:var(--muted);margin-top:3px}
+.badge{
+  display:inline-flex;align-items:center;padding:3px 9px;
+  border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--panel);color:var(--accent);border:1px solid #c3d6cb;white-space:nowrap;
+}
+.length-pills{display:flex;flex-wrap:wrap;gap:6px}
+.length-pill{
+  min-height:34px;padding:4px 11px;border-radius:999px;
+  font-size:13px;font-weight:600;background:var(--panel);
+}
+.length-pill.is-active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.exam-tags{display:flex;flex-wrap:wrap;gap:6px}
+.exam-tags span{
+  padding:3px 9px;border-radius:7px;background:var(--panel);
+  border:1px solid var(--line);font-size:12.5px;color:var(--muted);font-weight:600;
+}
+.featured-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+.topic-cards-label{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 10px;letter-spacing:.03em}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.mode-card{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);text-align:left;
+}
+.mode-card:hover{background:var(--selected);border-color:var(--accent)}
+.mode-symbol{
+  display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;
+  border-radius:10px;background:var(--soft);color:var(--accent);
+  font-size:20px;font-weight:700;border:1px solid var(--line);
+}
+.mode-card:hover .mode-symbol{background:var(--panel);border-color:#b7cec1}
+.mode-info{min-width:0;flex:1}
+.mode-info strong{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
+.mode-info small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-count{font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);padding:2px 7px;border-radius:999px;flex-shrink:0}
+
+/* Custom Question Bank Panel */
+.bank-panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+}
+.bank-panel-head{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:16px 22px;border-bottom:1px solid var(--line);background:var(--soft);
+}
+.bank-panel-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bank-panel-title h2{font-size:17px;font-weight:700}
+.bank-actions{display:flex;gap:7px;flex-wrap:wrap}
+.bank-actions button{min-height:34px;padding:5px 11px;font-size:13px;font-weight:600}
+.bank-panel-body{padding:18px 22px}
+#bank-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bank-group{
+  border:1px solid var(--line);padding:14px;border-radius:11px;
+  background:var(--soft);align-self:start;
+}
+.bank-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bank-group h3{font-size:15px;font-weight:700;margin:0}
+.bank-group-tools{display:flex;gap:5px}
+.bank-group-tools button{font-size:12px;padding:3px 8px;min-height:28px;border-radius:6px}
+.bank-items{display:flex;flex-wrap:wrap;gap:6px}
+.bank-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 10px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);font-size:13px;cursor:pointer;user-select:none;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.bank-chip:hover{border-color:var(--accent)}
+.bank-chip input{appearance:auto;accent-color:var(--accent);width:15px;height:15px;margin:0;cursor:pointer}
+.bank-chip:has(input:checked){background:var(--selected);border-color:#8eb59f;color:#15382d;font-weight:600}
+.bank-chip small{font-weight:400;color:var(--muted);font-size:11.5px}
+
+/* Practice Layout: Centered single-column until hint appears */
+.practice-layout{
+  display:grid;grid-template-columns:minmax(0,780px);
+  justify-content:center;gap:20px;align-items:start;
+}
+.practice-layout.has-hint{
+  grid-template-columns:minmax(0,1.35fr) minmax(320px,.95fr);
+}
+.practice-column{min-width:0}
+.exercise{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+}
+.progress-track{height:5px;background:#e5ebe3;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.exercise-top{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:15px 24px 0;font-size:13.5px;color:var(--muted);
+}
+.exercise-top h1{font-size:14px;font-weight:700;color:var(--accent)}
+.question-pill{
+  padding:3px 10px;border-radius:999px;background:var(--soft);
+  border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.notation{display:grid;place-items:center;min-height:225px;padding:0 20px}
+.notation svg{width:min(100%,620px);height:auto;color:#111}
+.prompt{text-align:center;font-size:clamp(21px,2.6vw,25px);font-weight:700;min-height:38px;margin:0 20px 20px}
+
+/* Piano-grouped 21 Note Answer Grid */
+.answers{display:grid;gap:7px;padding:0 24px 24px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.answer{
+  display:grid;place-items:center;min-height:58px;padding:8px 4px;
+  font-size:21px;font-weight:600;border-radius:10px;
+  background:#ffffff;border:1px solid #c9d2c8;
+  box-shadow:0 2px 0 #dfe5de;line-height:1.2;
+}
+.answer.is-sharp{background:#f5faf2;border-color:#c6d9bc}
+.answer.is-natural{background:#ffffff;border-color:#b8c3b8;font-weight:700}
+.answer.is-flat{background:#f2f7fc;border-color:#bfd2e6}
+.answer.is-correct{border:2px solid var(--accent);background:var(--selected);color:var(--accent);box-shadow:none}
+.answer.is-wrong{border-color:var(--error);background:var(--error-bg);color:var(--error);box-shadow:none}
+.answer:disabled{opacity:1}
+.answers.listening{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.answers.listening .answer{font-size:16.5px;min-height:58px;padding:11px 12px;font-weight:700}
+.answer small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+
+/* Audio Playback & Inline Ear Controls */
+.playback{display:grid;justify-items:center;align-content:center;min-height:220px;gap:12px;padding:18px 20px 14px}
+.play{
+  width:82px;height:82px;border:0;background:var(--accent);color:white;
+  border-radius:50%;display:grid;place-items:center;padding:20px;
+  box-shadow:0 6px 18px rgba(33,77,64,.26);
+}
+.play svg{width:34px;height:34px}
+.play:hover:not(:disabled){background:var(--accent-hover);color:white;transform:scale(1.04)}
+.phase{font-size:13.5px;color:var(--muted);min-height:20px;font-weight:600}
+.ear-quick-bar{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;
+  padding:6px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);
+}
+.ear-quick-group{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.ear-pill{
+  min-height:28px;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+}
+.ear-pill.is-active{background:var(--panel);border-color:var(--line);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+/* Solfege Inputs & Quick-Tap Pad */
+.solfege-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 24px 12px}
+.solfege-fields label{display:grid;gap:5px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+.solfege-fields input{
+  min-width:0;width:100%;border:1.5px solid var(--line);border-radius:9px;
+  background:var(--panel);text-align:center;padding:10px 4px;font-size:19px;font-weight:700;
+}
+.solfege-fields input.is-active-slot{border-color:var(--accent);box-shadow:0 0 0 3px rgba(33,77,64,.14)}
+.solfege-fields input.correct{border-color:var(--accent);background:var(--selected);color:var(--accent)}
+.solfege-fields input.wrong{border-color:var(--error);background:var(--error-bg);color:var(--error)}
+.solfege-pad{
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;
+  padding:0 24px 22px;
+}
+.solfege-key{
+  min-height:42px;padding:6px 2px;border-radius:8px;
+  font-size:15px;font-weight:700;background:var(--soft);
+}
+.solfege-key.is-clear{font-size:13px;color:var(--muted);font-weight:600}
+
+/* Footer & Feedback */
+.question-footer{
+  padding:14px 24px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--soft);min-height:66px;
+}
+.footer-actions{display:flex;align-items:center;gap:8px}
+.feedback{font-size:15px;font-weight:600;color:var(--accent)}
+.feedback.error{color:var(--error)}
+.quiet{font-size:13px;color:var(--muted);font-weight:400}
+.primary{background:var(--accent);color:white;border-color:var(--accent);padding:9px 18px;font-weight:700;white-space:nowrap}
+.primary:hover:not(:disabled){background:var(--accent-hover);color:white}
+.primary:disabled{opacity:.5}
+.explanation{padding:0 24px 16px;background:var(--soft);font-size:14px}
+.explanation summary{cursor:pointer;min-height:35px;padding-top:5px;color:var(--muted);font-weight:600}
+.explanation p{margin-top:8px;line-height:1.75}
+.underbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 4px;color:var(--muted);font-size:12.5px}
+.underbar button{border:0;background:none;font-size:12.5px;padding:4px 6px;min-height:28px;color:var(--muted);text-decoration:underline}
+.underbar button:hover{color:var(--ink);background:transparent}
+
+/* Adaptive Hint Sidebar */
+.hint-sidebar{display:none}
+.practice-layout.has-hint .hint-sidebar{
+  display:block;position:sticky;top:78px;
+  max-height:calc(100dvh - 96px);overflow-y:auto;
+  background:var(--panel);border:1.5px solid #cfa54a;
+  border-radius:16px;padding:18px 20px;
+  box-shadow:0 8px 26px rgba(168,121,34,.12);
+}
+.hint-sidebar h2{font-size:17px;font-weight:700;color:#6e4f12;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.hint-sidebar #hint-intro{display:none}
+.retry-hint{padding:0;border:0;background:none;color:#4f3b16;font-size:14px;line-height:1.75;white-space:normal}
+.hint-copy{white-space:pre-line;background:var(--gold-bg);border:1px solid #ecd79d;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.7}
+.hint-chart{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.hint-chart h3{font-size:14.5px;margin:0 0 7px;font-weight:700}
+.hint-chart p{font-size:12px;color:var(--muted);margin-top:6px}
+.hint-table-wrap{overflow-x:auto}
+.hint-chart table{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px;text-align:center;white-space:nowrap}
+.hint-chart th{font-weight:600;text-align:left;color:var(--muted);padding-right:4px}
+.hint-chart td{min-width:25px;padding:4px 3px;border-radius:4px;background:var(--soft)}
+.hint-chart td.flat{background:#eaf3ff;outline:1px solid #4b8bc6;font-weight:700;color:#184e80}
+.hint-chart td.sharp{background:#eff8e6;outline:1px solid #70a14d;font-weight:700;color:#2a5c14}
+.practice-layout.is-results{grid-template-columns:minmax(0,820px)}
+.practice-layout.is-results .hint-sidebar{display:none!important}
+
+/* Results Card */
+.result{padding:26px;border:1px solid var(--line);background:var(--panel);border-radius:16px;box-shadow:var(--shadow)}
+.result h2{font-size:24px;font-weight:700}
+.result-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat-box{padding:14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);text-align:center}
+.stat-box strong{display:block;font-size:28px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-box span{font-size:12.5px;color:var(--muted)}
+.breakdown{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.breakdown span{padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.result-actions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.review-details summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--accent)}
+.review-row{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+.review-row.is-missed{background:#fffaf5;padding:12px;border-radius:8px;border:1px solid #f0dcc8;margin:6px 0}
+.review-row small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.review-explain{margin-top:6px;font-size:13px;color:#4a554b;line-height:1.6}
+
+/* Dialogs */
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 36px);border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0;color:var(--ink);box-shadow:0 18px 60px #15271d36}
+dialog::backdrop{background:#17261b60}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 22px;border-bottom:1px solid var(--line)}
+.dialog-head h2{font-size:19px;font-weight:700}
+.dialog-body{padding:20px 22px}
+.dialog-body h3{font-size:15.5px;margin:18px 0 8px}
+.dialog-body h3:first-child{margin-top:0}
+.dialog-body p{font-size:14px;line-height:1.75}
+.dialog-body p+p{margin-top:8px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
+.menu{width:min(280px,calc(100% - 24px));margin:68px 16px auto auto;padding:8px}
+.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;text-align:left;border-radius:8px;min-height:44px;font-size:15px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 14px}
+.field{display:grid;gap:6px;font-size:13.5px;font-weight:700;min-width:0}
+.field select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:7px 10px;font-size:14.5px;font-weight:500}
+.field output{font-size:13px;font-weight:600;color:var(--accent);float:right}
+.field input[type=range]{accent-color:var(--accent);width:100%;margin:6px 0;height:24px}
+.check{display:flex;align-items:center;gap:9px;font-size:14px;min-height:40px}
+.check input{appearance:auto;accent-color:var(--accent);width:18px;height:18px;margin:0;flex-shrink:0}
+.footnote{font-size:12.5px!important;color:var(--muted);margin-top:14px;line-height:1.6}
+.guide-list{display:grid;gap:12px;margin-top:12px}
+.guide-row{padding-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}
+.guide-row strong{font-weight:700}
+.guide-links{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13px;margin-top:5px}
+.reference-section{border-bottom:1px solid var(--line);padding:13px 0}
+.reference-section:last-child{border-bottom:0}
+.reference-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reference-head h3{margin:0;font-size:15.5px}
+.reference-head button{font-size:13px;padding:5px 13px;min-height:34px;font-weight:600}
+.note-chips{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.note-chip{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:13.5px;font-weight:600;min-width:36px;text-align:center}
+.note-chip small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px;resize:vertical;font-size:14.5px;margin-top:6px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:10px 18px;max-width:calc(100% - 24px);border-radius:10px;font-size:14px;font-weight:600;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media(max-width:960px){
+  .featured-modes,.mode-grid,#bank-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .practice-layout.has-hint{grid-template-columns:minmax(0,1fr)}
+  .practice-layout.has-hint .hint-sidebar{position:static;max-height:none}
+}
+@media(max-width:680px){
+  .topbar{gap:6px;padding:7px 10px;flex-wrap:wrap}
+  .brand-text{display:none}
+  .topic-picker{max-width:none;flex:1;font-size:13.5px}
+  .top-pill-btn{padding:5px 9px;font-size:13px}
+  .score{order:5;width:100%;justify-content:center;border-radius:9px}
+  main{width:calc(100% - 20px);margin:14px auto 28px}
+  .home-hero{padding:16px}
+  .featured-modes,.mode-grid,#bank-options{grid-template-columns:1fr}
+  .bank-panel-head,.bank-panel-body{padding:14px 16px}
+  .exercise-top{padding:13px 16px 0}
+  .notation,.playback{min-height:195px}
+  .notation{padding:0 10px}
+  .answers{padding:0 12px 18px;gap:5px}
+  .answer{min-height:50px;font-size:18.5px;padding:6px 2px}
+  .answers.listening .answer{font-size:15px;min-height:54px}
+  .solfege-fields{gap:7px;padding:0 14px 10px}
+  .solfege-pad{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 14px 16px}
+  .question-footer{padding:12px 16px}
+  .result{padding:18px 16px}
+  .result-stats{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .stat-box{padding:10px 6px}
+  .stat-box strong{font-size:21px}
+  .form-grid{grid-template-columns:1fr;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="is-home">
 <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs>
 <symbol id="i-note" viewBox="0 0 32 32"><path d="M13 23V7l14-3v16M13 11l14-3" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="8.5" cy="24" rx="5" ry="3.7" fill="currentColor"/><ellipse cx="22.5" cy="21" rx="5" ry="3.7" fill="currentColor"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></g></symbol>
-<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></symbol>
-<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
 </defs></svg>
-<header class="topbar"><span class="home" aria-label="合唱複習"><svg aria-hidden="true"><use href="#i-note"/></svg></span><label class="sr-only" for="topic">練習項目</label><select class="topic-picker" id="topic"><option value="custom">自選題庫 · 短練習</option><option value="notes">音名 · 高／低音譜號</option><option value="major">大調調號</option><option value="minor">小調調號</option><option value="scales">音階聽辨</option><option value="chords">三和弦聽辨</option><option value="solfege">唱名書寫 · 16 小節</option><option value="exam">完整模擬測驗 · 33 題（全部題庫）</option></select><button type="button" id="open-bank">首頁／題庫</button><div class="score" aria-label="作答成績"><time id="timer" hidden>00:00</time><output id="score-count" aria-label="答對次數／總作答次數">0 / 0</output><output id="score-percent" aria-label="正確率">0%</output></div><button id="menu-button" class="icon-button" aria-label="開啟選單" title="選單" type="button"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></header>
-<main><section id="home-view" class="home-view" aria-labelledby="bank-title"><form id="bank-form"><header class="dialog-head"><div><h1 id="bank-title">今天想練什麼？</h1><p class="quiet">直接勾選題庫，選好題數就開始。</p></div></header><div class="dialog-body"><p>勾選要練習的項目，取消已熟練的部分。自選練習與各單項練習都會套用此選擇；完整 33 題模擬測驗使用全部題庫。</p><label class="field">自選練習題數<select id="custom-length"><option value="5">5 題</option><option value="10">10 題</option><option value="20">20 題</option><option value="0">不限題數</option></select></label><div class="bank-actions"><button type="button" id="bank-all">全部勾選</button><button type="button" id="bank-none">全部取消</button></div><div id="bank-options"></div><p id="bank-error" role="alert" class="feedback error"></p><p class="footnote">題目也會遵循練習設定中的譜號與調號範圍；單項唱名練習另遵循唱名調式。自然小調與旋律小調下行音相同，合併為同一類型。取消熟練項目後，答案選項仍保留，以免只靠刪去法作答。</p></div><footer class="dialog-actions"><button type="submit" class="primary">開始自選練習</button></footer></form></section><div id="practice-layout" class="practice-layout" hidden><div class="practice-column">
-<section id="practice" aria-label="練習題目"><article class="exercise"><div class="exercise-top"><h1 id="kind-label">Note Names</h1><span id="question-count">練習</span></div><div id="notation" class="notation"></div><div id="playback" class="playback" hidden><button class="play" type="button" id="play-button" aria-label="播放題目"><svg aria-hidden="true"><use href="#i-play"/></svg></button><p class="phase" id="phase" aria-live="polite">先逐音，再一起播放</p></div><h2 id="prompt" class="prompt"></h2><div id="answers" class="answers" role="group" aria-label="答案選項"></div><form id="solfege-form" hidden><div class="solfege-fields" id="solfege-fields"></div></form><footer class="question-footer"><p id="feedback" class="feedback quiet" aria-live="polite">選擇答案</p><button id="confirm-solfege" class="primary" type="submit" form="solfege-form" hidden>確認</button><button id="skip-button" type="button">跳過</button></footer><details class="explanation" id="explanation" hidden><summary>解析</summary><p id="explanation-text"></p><div id="answer-notes"></div></details></article><div class="underbar"><span id="session-note"></span><button type="button" id="finish-button">結束練習</button></div></section>
-<section id="results" class="result" aria-live="polite" hidden></section>
-<p id="storage-note" class="footnote" hidden>本機儲存不可用；本次作答不受影響。</p>
-</div><aside id="hint-sidebar" class="hint-sidebar"><h2>答題提示</h2><p id="hint-intro" class="quiet">答錯一次後，這裡會顯示判斷步驟與視覺對照。</p><div id="retry-hint" class="retry-hint" aria-live="polite" hidden></div></aside></div></main>
 
-<dialog id="menu-dialog" class="menu" aria-label="練習選單"><button type="button" id="open-settings">練習設定 <span>›</span></button><button type="button" id="open-guide">複習目標與說明 <span>›</span></button><button type="button" id="open-atlas">音階與和弦對照 <span>›</span></button><hr><button type="button" id="restart">重新開始</button><button type="button" data-close>關閉選單</button></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><form id="settings-form"><header class="dialog-head"><h2 id="settings-title">練習設定</h2><button class="icon-button" type="button" data-close aria-label="關閉練習設定"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="dialog-body"><div class="form-grid">
-<label class="field">每回合題數<select name="length"><option value="0">不限</option><option value="10">10 題</option><option value="20">20 題</option></select></label><label class="field">調號範圍<select name="accidentals"><option value="7">完整 · 0–7 個</option><option value="5">0–5 個</option><option value="3">0–3 個</option></select></label>
-<label class="field">譜號<select name="clef"><option value="mixed">高音、低音混合</option><option value="treble">高音譜號</option><option value="bass">低音譜號</option></select></label><label class="field">音名音域<select name="noteRange"><option value="basic">基本音域（含加線）</option><option value="extended">擴展音域</option></select></label>
-<label class="field">聽力主音<select name="root"><option value="random">隨機移調</option><option value="c">固定 C</option></select></label><label class="field">音階方向<select name="direction"><option value="up">上行</option><option value="mixed">上行、下行混合</option></select></label>
-<label class="field">播放方式<select name="playback"><option value="both">先逐音，再一起</option><option value="sequence">只逐音</option><option value="together">只同時</option></select></label><label class="field">唱名調式<select name="solfegeMode"><option value="major">大調</option><option value="minor">自然小調</option><option value="mixed">大小調混合</option></select></label>
-<label class="field">小調唱名系統<select name="minorSystem"><option value="do">Do-based（Do 為主音）</option><option value="la">La-based（La 為主音）</option></select></label><label class="field"><span>音量 <output id="volume-value">55%</output></span><input type="range" name="volume" aria-label="音量" min="0" max="100" value="55"></label>
-<label class="field"><span>速度 <output id="tempo-value">100%</output></span><input type="range" name="tempo" aria-label="速度" min="60" max="160" step="10" value="100"></label>
-</div><label class="check"><input type="checkbox" name="noteAccidentals"><span>音名題加入升、降記號</span></label><label class="check"><input type="checkbox" name="timer"><span>顯示計時器</span></label><p class="footnote">33 題模擬測驗固定涵蓋高低音譜號與全部大小調；16 小節唱名使用隨機旋律，並非老師原題。其餘出題設定在新回合生效；音量、速度即時生效。</p></div><footer class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">套用</button></footer></form></dialog>
-<dialog id="guide-dialog" aria-labelledby="guide-title"><header class="dialog-head"><h2 id="guide-title">期末複習目標</h2><button class="icon-button" type="button" data-close aria-label="關閉複習說明"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="dialog-body"><p>Cecilian &amp; Chorale。依你提供的 Study Guide 製作；期末占學期總成績 10%。</p><div class="guide-list">
-<div class="guide-row"><strong>Winter Concert · 50 分</strong><p>演出參與由老師評分，不納入網站測驗。</p><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1SiYwxyk0VQpsNr1ndhwc47xOSedhltw5W84ojhonZMI/edit?usp=sharing">演出評分規準 ↗</a></div></div>
-<div class="guide-row"><strong>Google Form · 33 分</strong><p>音名 10 題；大調調號 8 題；小調調號 6 題；音階與三和弦聽辨 9 題。</p><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/note/dg1g1yryyynyyyyy">音名練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/keysig/d999yydyyyyy">大調練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/keysig/d999bydyyyyy">小調練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/ear-scale/xynryyngneyyyy">音階練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/ear-chord/xyyyeyyngneyyyy">三和弦練習 ↗</a></div></div>
-<div class="guide-row"><strong>Solfege Writing · 16 小節，16 分</strong><p>不提供起始唱名；先判讀調號與調式，再為每個音填唱名。此處每小節四個四分音符，全對得 1 分。依課堂需求可選 Do-based 或 La-based 小調。</p></div>
-<div class="guide-row"><strong>Semester Reflection</strong><p>學期反思由你自己完成，不自動評分。下方草稿只儲存在這個瀏覽器。</p><label class="sr-only" for="reflection">學期反思草稿</label><textarea id="reflection" maxlength="4000" placeholder="這學期的進步、遇到的困難、下一步練習方向……"></textarea><p class="quiet" id="reflection-status">本機自動儲存</p></div>
-</div><h3>老師的參考頁</h3><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1w5rgmZQ21UMQtScYdYFG045vSQI2fcRyDvucToBgn_s/edit?usp=sharing">音名 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1rjfMpRFFRm8qvcrfbNt2VSi-RqBZofR0zEszRNA4k_Y/edit?usp=sharing">大調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1SDLRLOLpX5yCA2OqZl9RH873J7l1zVyoEalMtpMTows/edit?usp=sharing">小調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1y0jw68wowNmSgYdxnfgKeJ5hCU00jTLjbpuuZo33Ch8/edit?usp=sharing">音階與三和弦 ↗</a></div><h3>操作</h3><p>答對後自動進入下一題；答錯可繼續嘗試，或按「跳過」。每次答錯都分別計次；未作答就跳過算一次未答對。答對後停留約 1.2 秒再換題，聽力題會自動播放一次。聽力可按 Space 播放／停止。音名與調號可按 A–G 選自然音，升降音請點按鈕。唱名可輸入 Do Re Mi Fa So（或 Sol）La Ti（或 Si）。</p><h3>音階聽辨</h3><p>先逐音再同時播放。音階的同時播放是整組音的音集合，不是三和弦。自然小調下行與古典旋律小調下行相同，不會被設成兩個互斥答案。</p><p class="footnote">合成音訊不需外部 JS 或音檔。本頁依提供的複習目標與音階圖表建立練習題，不是教師原題或實際考試。</p></div></dialog>
-<dialog id="atlas-dialog" aria-labelledby="atlas-title"><header class="dialog-head"><h2 id="atlas-title">音階與三和弦</h2><button class="icon-button" type="button" data-close aria-label="關閉音階與和弦對照"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="dialog-body" id="atlas-body"></div></dialog>
-<div id="toast" class="toast" role="status" hidden></div><noscript>請啟用 JavaScript，才能練習和播放聲音。</noscript>
+<header class="topbar">
+  <button type="button" id="brand-home" class="brand-home" title="回到題庫與模式首頁">
+    <span class="brand-badge" aria-hidden="true"><svg><use href="#i-note"/></svg></span>
+    <span class="brand-text">調感 · 合唱複習</span>
+  </button>
+  <label class="sr-only" for="topic">練習項目</label>
+  <select class="topic-picker" id="topic" title="快速切換練習模式">
+    <option value="custom">自選題庫 · 混合練習</option>
+    <option value="notes">音名判讀 · 高／低音譜號</option>
+    <option value="major">大調調號</option>
+    <option value="minor">小調調號</option>
+    <option value="scales">音階聽辨</option>
+    <option value="chords">三和弦聽辨</option>
+    <option value="solfege">唱名書寫 · 16 小節</option>
+    <option value="exam">完整模擬測驗 · 33 題</option>
+  </select>
+  <button type="button" id="open-bank" class="top-pill-btn" title="回到首頁調整模式或題庫">題庫首頁</button>
+  <div class="topbar-spacer"></div>
+  <div class="score" aria-label="作答成績" title="答對次數／總作答次數與正確率">
+    <time id="timer" hidden>00:00</time>
+    <output id="score-count" aria-label="答對次數／總作答次數">0 / 0</output>
+    <output id="score-percent" aria-label="正確率">0%</output>
+  </div>
+  <div class="top-tools">
+    <button type="button" id="top-atlas" class="top-pill-btn" title="查看並試聽所有音階與三和弦">圖鑑</button>
+    <button type="button" id="top-settings" class="top-pill-btn" title="調整譜號、調號範圍、音量與速度">設定</button>
+    <button id="menu-button" class="icon-button" aria-label="開啟選單" title="複習目標、學期反思與更多選項" type="button"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section id="home-view" class="home-view" aria-labelledby="bank-title">
+    <form id="bank-form">
+      <div class="home-hero">
+        <div class="home-hero-head">
+          <h1 id="bank-title">今天想練什麼？</h1>
+          <p class="quiet">點選模式立即開始，或在下方勾選想加強的題庫範圍。</p>
+        </div>
+
+        <div class="featured-modes">
+          <div class="featured-card is-primary-card">
+            <div>
+              <div class="featured-card-top">
+                <h2>自選混合練習</h2>
+                <span class="badge" id="bank-selected-badge">43 / 43 項</span>
+              </div>
+              <p>從下方已勾選的項目隨機出題，適合針對不熟的調號或聽辨集中練習。</p>
+            </div>
+            <div class="featured-actions">
+              <div class="length-pills" role="group" aria-label="自選練習題數">
+                <button type="button" class="length-pill" data-length="5">5 題</button>
+                <button type="button" class="length-pill" data-length="10">10 題</button>
+                <button type="button" class="length-pill" data-length="20">20 題</button>
+                <button type="button" class="length-pill" data-length="0">不限</button>
+              </div>
+              <label class="sr-only" for="custom-length">自選練習題數</label>
+              <select id="custom-length" class="sr-only" tabindex="-1">
+                <option value="5">5 題</option>
+                <option value="10">10 題</option>
+                <option value="20">20 題</option>
+                <option value="0">不限題數</option>
+              </select>
+              <button type="submit" class="primary">開始自選練習</button>
+            </div>
+          </div>
+
+          <div class="featured-card">
+            <div>
+              <div class="featured-card-top">
+                <h2>完整模擬測驗 · 33 題</h2>
+                <span class="badge">全部題庫</span>
+              </div>
+              <p>依期末 Google Form 配分比例隨機組卷，檢驗整體熟練度。</p>
+            </div>
+            <div class="exam-tags">
+              <span>音名 10</span><span>大調 8</span><span>小調 6</span><span>音階／和弦聽辨 9</span>
+            </div>
+            <div class="featured-actions">
+              <span class="quiet">高低音譜號與 0–7 升降全範圍</span>
+              <button type="button" id="start-exam" class="primary">開始 33 題測驗</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="topic-cards-label">單項專注練習（點一下直接開始）</p>
+        <div class="mode-grid" id="quick-mode-grid">
+          <button type="button" class="mode-card" data-start-topic="notes" title="練習高音與低音譜號五線譜音名判讀">
+            <span class="mode-symbol" aria-hidden="true">𝄞</span>
+            <span class="mode-info"><strong>音名判讀</strong><small>高音、低音譜號與加線</small></span>
+            <span class="mode-count" data-count-for="notes"></span>
+          </button>
+          <button type="button" class="mode-card" data-start-topic="major" title="由升降記號推算大調主音">
+            <span class="mode-symbol" aria-hidden="true">♯</span>
+            <span class="mode-info"><strong>大調調號</strong><small>0–7 個升降記號推算</small></span>
+            <span class="mode-count" data-count-for="major"></span>
+          </button>
+          <button type="button" class="mode-card" data-start-topic="minor" title="由升降記號推算關係小調主音">
+            <span class="mode-symbol" aria-hidden="true">♭</span>
+            <span class="mode-info"><strong>小調調號</strong><small>關係小調與調號對應</small></span>
+            <span class="mode-count" data-count-for="minor"></span>
+          </button>
+          <button type="button" class="mode-card" data-start-topic="scales" title="聽辨大調、五聲、自然／和聲／旋律小調">
+            <span class="mode-symbol" aria-hidden="true">♪</span>
+            <span class="mode-info"><strong>音階聽辨</strong><small>大調、五聲與三種小調</small></span>
+            <span class="mode-count" data-count-for="scales"></span>
+          </button>
+          <button type="button" class="mode-card" data-start-topic="chords" title="聽辨大、小、增、減三和弦">
+            <span class="mode-symbol" aria-hidden="true">♫</span>
+            <span class="mode-info"><strong>三和弦聽辨</strong><small>大、小、增、減三和弦</small></span>
+            <span class="mode-count" data-count-for="chords"></span>
+          </button>
+          <button type="button" class="mode-card" data-start-topic="solfege" title="先判讀調號再填入四拍唱名，共 16 小節">
+            <span class="mode-symbol" aria-hidden="true">𝄢</span>
+            <span class="mode-info"><strong>唱名書寫</strong><small>16 小節首調唱名練習</small></span>
+            <span class="mode-count" data-count-for="solfege"></span>
+          </button>
+        </div>
+      </div>
+
+      <section class="bank-panel" style="margin-top:18px" aria-label="自訂題庫範圍">
+        <header class="bank-panel-head">
+          <div class="bank-panel-title">
+            <h2 title="取消已熟練的項目後，自選練習與各單項練習都會自動只抽勾選的題目；選項仍會完整保留以免靠刪去法作答。">自訂題庫範圍</h2>
+            <span class="quiet">勾選想練的項目，取消已熟練的部分（自動套用至自選與單項練習）</span>
+          </div>
+          <div class="bank-actions">
+            <button type="button" id="bank-basic" title="只勾選 0–3 個升降記號的大小調，以及全部音名、聽辨與唱名">基礎調號（0–3 升降）</button>
+            <button type="button" id="bank-all">全部勾選</button>
+            <button type="button" id="bank-none">全部取消</button>
+          </div>
+        </header>
+        <div class="bank-panel-body">
+          <p id="bank-error" role="alert" class="feedback error" style="margin-bottom:10px"></p>
+          <div id="bank-options"></div>
+        </div>
+      </section>
+    </form>
+  </section>
+
+  <div id="practice-layout" class="practice-layout" hidden>
+    <div class="practice-column">
+      <section id="practice" aria-label="練習題目">
+        <article class="exercise">
+          <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-fill"></div></div>
+          <div class="exercise-top">
+            <h1 id="kind-label">Note Names</h1>
+            <span id="question-count" class="question-pill">練習</span>
+          </div>
+          <div id="notation" class="notation"></div>
+          <div id="playback" class="playback" hidden>
+            <button class="play" type="button" id="play-button" aria-label="播放題目" title="播放／停止（快捷鍵：空白鍵 Space）"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+            <p class="phase" id="phase" aria-live="polite">先逐音，再一起播放</p>
+            <div class="ear-quick-bar" aria-label="聽辨快速調整">
+              <div class="ear-quick-group" role="group" aria-label="播放方式">
+                <span>播放：</span>
+                <button type="button" class="ear-pill" data-ear-playback="both" title="先逐音彈奏再同時發聲">逐音＋同時</button>
+                <button type="button" class="ear-pill" data-ear-playback="sequence" title="只逐音分解彈奏">只逐音</button>
+                <button type="button" class="ear-pill" data-ear-playback="together" title="只同時和聲發聲">只同時</button>
+              </div>
+              <div class="ear-quick-group" role="group" aria-label="播放速度">
+                <span>速度：</span>
+                <button type="button" class="ear-pill" data-ear-tempo="75" title="慢速 75 BPM">慢</button>
+                <button type="button" class="ear-pill" data-ear-tempo="100" title="標準 100 BPM">中</button>
+                <button type="button" class="ear-pill" data-ear-tempo="130" title="快速 130 BPM">快</button>
+              </div>
+            </div>
+          </div>
+          <h2 id="prompt" class="prompt"></h2>
+          <div id="answers" class="answers" role="group" aria-label="答案選項"></div>
+          <form id="solfege-form" hidden>
+            <div class="solfege-fields" id="solfege-fields"></div>
+            <div class="solfege-pad" id="solfege-pad" aria-label="唱名快速輸入鍵">
+              <button type="button" class="solfege-key" data-syllable="Do">Do</button>
+              <button type="button" class="solfege-key" data-syllable="Re">Re</button>
+              <button type="button" class="solfege-key" data-syllable="Mi">Mi</button>
+              <button type="button" class="solfege-key" data-syllable="Fa">Fa</button>
+              <button type="button" class="solfege-key" data-syllable="So">So</button>
+              <button type="button" class="solfege-key" data-syllable="La">La</button>
+              <button type="button" class="solfege-key" data-syllable="Ti">Ti</button>
+              <button type="button" class="solfege-key is-clear" data-syllable-clear="1" title="清除目前或上一格唱名">⌫ 更正</button>
+            </div>
+          </form>
+          <footer class="question-footer">
+            <p id="feedback" class="feedback quiet" aria-live="polite">選擇答案</p>
+            <div class="footer-actions">
+              <button id="confirm-solfege" class="primary" type="submit" form="solfege-form" hidden>確認答案</button>
+              <button id="skip-button" type="button" title="跳過本題並記為一次未答對">跳過</button>
+            </div>
+          </footer>
+          <details class="explanation" id="explanation" hidden><summary>解析</summary><p id="explanation-text"></p><div id="answer-notes"></div></details>
+        </article>
+        <div class="underbar"><span id="session-note"></span><button type="button" id="finish-button">結束並看成績</button></div>
+      </section>
+      <section id="results" class="result" aria-live="polite" hidden></section>
+      <p id="storage-note" class="footnote" hidden>本機儲存不可用；本次作答不受影響。</p>
+    </div>
+    <aside id="hint-sidebar" class="hint-sidebar">
+      <h2>💡 答題提示</h2>
+      <p id="hint-intro" class="quiet">答錯一次後，這裡會顯示判斷步驟與視覺對照。</p>
+      <div id="retry-hint" class="retry-hint" aria-live="polite" hidden></div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="menu-dialog" class="menu" aria-label="練習選單">
+  <button type="button" id="open-settings">練習設定 <span>›</span></button>
+  <button type="button" id="open-atlas">音階與和弦圖鑑 <span>›</span></button>
+  <button type="button" id="open-guide">複習目標與學期反思 <span>›</span></button>
+  <hr>
+  <button type="button" id="restart">重新開始本回合</button>
+  <button type="button" data-close>關閉選單</button>
+</dialog>
+
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <form id="settings-form">
+    <header class="dialog-head">
+      <h2 id="settings-title">練習設定</h2>
+      <button class="icon-button" type="button" data-close aria-label="關閉練習設定"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-grid">
+        <label class="field" title="適用於音名、大小調與聽辨單項練習">單項每回合題數<select name="length"><option value="0">不限</option><option value="10">10 題</option><option value="20">20 題</option></select></label>
+        <label class="field" title="限制出題的最大升降記號數量（33 題模擬測驗固定為 0–7 個）">調號範圍<select name="accidentals"><option value="7">完整 · 0–7 個</option><option value="5">0–5 個</option><option value="3">0–3 個</option></select></label>
+        <label class="field">譜號<select name="clef"><option value="mixed">高音、低音混合</option><option value="treble">高音譜號</option><option value="bass">低音譜號</option></select></label>
+        <label class="field">音名音域<select name="noteRange"><option value="basic">基本音域（含加線）</option><option value="extended">擴展音域</option></select></label>
+        <label class="field">聽力主音<select name="root"><option value="random">隨機移調</option><option value="c">固定 C</option></select></label>
+        <label class="field">音階方向<select name="direction"><option value="up">上行</option><option value="mixed">上行、下行混合</option></select></label>
+        <label class="field">播放方式<select name="playback"><option value="both">先逐音，再一起</option><option value="sequence">只逐音</option><option value="together">只同時</option></select></label>
+        <label class="field">唱名調式<select name="solfegeMode"><option value="major">大調</option><option value="minor">自然小調</option><option value="mixed">大小調混合</option></select></label>
+        <label class="field">小調唱名系統<select name="minorSystem"><option value="do">Do-based（Do 為主音）</option><option value="la">La-based（La 為主音）</option></select></label>
+        <label class="field"><span>音量 <output id="volume-value">55%</output></span><input type="range" name="volume" aria-label="音量" min="0" max="100" value="55"></label>
+        <label class="field"><span>速度 <output id="tempo-value">100%</output></span><input type="range" name="tempo" aria-label="速度" min="60" max="160" step="10" value="100"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="noteAccidentals"><span>音名題加入升、降記號</span></label>
+      <label class="check"><input type="checkbox" name="timer"><span>顯示計時器</span></label>
+      <p class="footnote">音量、速度、播放方式與計時器會立即套用，不會清空目前作答進度；變更題庫範圍或譜號等出題條件時才會開啟新回合。</p>
+    </div>
+    <footer class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">套用</button></footer>
+  </form>
+</dialog>
+
+<dialog id="guide-dialog" aria-labelledby="guide-title">
+  <header class="dialog-head">
+    <h2 id="guide-title">期末複習目標與反思</h2>
+    <button class="icon-button" type="button" data-close aria-label="關閉複習說明"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="dialog-body">
+    <p>Cecilian &amp; Chorale。依 Study Guide 製作；期末占學期總成績 10%。</p>
+    <div class="guide-list">
+      <div class="guide-row"><strong>Winter Concert · 50 分</strong><p>演出參與由老師評分，不納入網站測驗。</p><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1SiYwxyk0VQpsNr1ndhwc47xOSedhltw5W84ojhonZMI/edit?usp=sharing">演出評分規準 ↗</a></div></div>
+      <div class="guide-row"><strong>Google Form · 33 分</strong><p>音名 10 題；大調調號 8 題；小調調號 6 題；音階與三和弦聽辨 9 題。</p><div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/note/dg1g1yryyynyyyyy">音名練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/keysig/d999yydyyyyy">大調練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/keysig/d999bydyyyyy">小調練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/ear-scale/xynryyngneyyyy">音階練習 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.musictheory.net/exercises/ear-chord/xyyyeyyngneyyyy">三和弦練習 ↗</a></div></div>
+      <div class="guide-row"><strong>Solfege Writing · 16 小節，16 分</strong><p>不提供起始唱名；先判讀調號與調式，再為每個音填唱名。此處每小節四個四分音符，全對得 1 分。依課堂需求可選 Do-based 或 La-based 小調。</p></div>
+      <div class="guide-row"><strong>Semester Reflection</strong><p>學期反思草稿只儲存在這個瀏覽器。</p><label class="sr-only" for="reflection">學期反思草稿</label><textarea id="reflection" maxlength="4000" placeholder="這學期的進步、遇到的困難、下一步練習方向……"></textarea><p class="quiet" id="reflection-status">本機自動儲存</p></div>
+    </div>
+    <h3>老師的參考頁</h3>
+    <div class="guide-links"><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1w5rgmZQ21UMQtScYdYFG045vSQI2fcRyDvucToBgn_s/edit?usp=sharing">音名 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1rjfMpRFFRm8qvcrfbNt2VSi-RqBZofR0zEszRNA4k_Y/edit?usp=sharing">大調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1SDLRLOLpX5yCA2OqZl9RH873J7l1zVyoEalMtpMTows/edit?usp=sharing">小調 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1y0jw68wowNmSgYdxnfgKeJ5hCU00jTLjbpuuZo33Ch8/edit?usp=sharing">音階與三和弦 ↗</a></div>
+    <h3>快捷鍵與計分說明</h3>
+    <p>答對停留 1.2 秒自動下一題；答錯可重試或跳過，每次作答與未作答跳過皆計入正確率。聽力題按 Space 播放／停止；音名與調號可按鍵盤 A–G 快速選自然音；唱名可點按鍵盤或直接輸入。</p>
+  </div>
+</dialog>
+
+<dialog id="atlas-dialog" aria-labelledby="atlas-title">
+  <header class="dialog-head">
+    <h2 id="atlas-title">音階與三和弦圖鑑</h2>
+    <button class="icon-button" type="button" data-close aria-label="關閉音階與和弦對照"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="dialog-body" id="atlas-body"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript>請啟用 JavaScript，才能練習和播放聲音。</noscript>
 <script id="music-core">/* MUSIC_CORE */</script>
 <script id="music-app">/* MUSIC_APP */</script>
 </body>

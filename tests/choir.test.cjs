@@ -209,3 +209,15 @@ test('visual hints align note names, syllables and degrees with altered-note fra
   assert.deepEqual(descending[2].children.slice(1).map(cell=>cell.textContent),['1','♭7','♭6','5','4','♭3','2','1']);
   render({kind:'scales'},'');assert.equal(container.children.length,0);
 });
+
+
+test('staff reading hints guide clef landmarks and solfege steps without revealing answers',()=>{
+  const source=read('music/app.js');
+  const fn=vm.runInNewContext(source.slice(source.indexOf('  function staffReadingHint('),source.indexOf('  function keySignatureHint('))+';staffReadingHint;');
+  assert.match(fn({kind:'notes',clef:'treble',correct:['F♯']}),/E – G – B – D – F/);
+  assert.doesNotMatch(fn({kind:'notes',clef:'treble',correct:['F♯']}),/F♯/);
+  assert.match(fn({kind:'notes',clef:'bass',correct:['B♭']}),/G – B – D – F – A/);
+  assert.doesNotMatch(fn({kind:'notes',clef:'bass',correct:['B♭']}),/B♭/);
+  assert.match(fn({kind:'solfege',key:{count:2},correct:['Do','Re','Mi','So']}),/唱名推算三步驟/);
+  assert.equal(fn({kind:'notes'}),'');
+});

@@ -1,6 +1,7 @@
-.social-sidebar a {width:clamp(38px,4vw,54px);height:clamp(38px,4vw,54px);border-radius:12px;background:#fff;border:1px solid #e3e8ed;box-sizing:border-box}
-.social-sidebar a img {width:70%;height:70%;object-fit:contain}
-.social-catalog img {object-fit:contain}
+.social-sidebar {gap:11px;padding:8px}
+.social-sidebar a {width:clamp(38px,3.9vw,50px);height:clamp(38px,3.9vw,50px);border-radius:12px;background:transparent;border:0;padding:0;box-sizing:border-box}
+.social-sidebar a img {width:100%;height:100%;object-fit:contain;display:block}
+.social-catalog img {width:26px;height:26px;flex:0 0 26px;object-fit:contain}
 .schedule-link-action {position:relative;z-index:1001;display:inline-grid;place-items:center;vertical-align:middle;margin:0 0 0 5px;min-width:30px;min-height:30px;border:1px solid #bccbd7;border-radius:8px;background:#f6faff;color:#234f73;font-size:15px;cursor:pointer}
 .schedule-link-action:focus-visible,.schedule-link-help button:focus-visible {outline:3px solid #3184d6;outline-offset:2px}
 .schedule-link-help {position:fixed;z-index:20000;box-sizing:border-box;width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:14px;border:1px solid #bac9d5;border-radius:12px;background:#fff;color:#21374a;box-shadow:0 8px 30px #16365133;font:14px/1.5 system-ui,sans-serif;text-align:left}
@@ -18,6 +19,7 @@
 @media (hover: hover) and (pointer: fine) {.schedule-link-action {display:none}}
 @media (any-pointer: coarse) {.schedule-link-action {min-width:36px;min-height:36px}}
 @media (max-width: 768px) {
-  .social-sidebar a {flex:0 0 38px;width:38px;height:38px;min-height:38px;border-radius:10px}
-  .social-sidebar a img {width:24px;height:24px}
+  .social-sidebar {gap:8px;padding:6px 9px}
+  .social-sidebar a {flex:0 0 36px;width:36px;height:36px;min-height:36px;border-radius:10px}
+  .social-sidebar a img {width:34px;height:34px}
 }

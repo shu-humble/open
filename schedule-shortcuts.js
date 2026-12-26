@@ -114,8 +114,8 @@
   const music = document.querySelector('#music-service-link');
   if (music) {
     const services = {
-      spotify: { name: 'Spotify', url: 'https://open.spotify.com/', icon: 'assets/social-icons/spotify.svg?v=2' },
-      youtube: { name: 'YouTube Music', url: 'https://music.youtube.com/', icon: 'assets/social-icons/youtubemusic.svg?v=2' }
+      spotify: { name: 'Spotify', url: 'https://open.spotify.com/', icon: 'assets/social-icons/spotify.svg?v=3' },
+      youtube: { name: 'YT Music', url: 'https://music.youtube.com/', icon: 'assets/social-icons/youtubemusic.svg?v=3' }
     };
     let selected = 'spotify';
     try { if (localStorage.getItem('scheduleMusicServiceV1') === 'youtube') selected = 'youtube'; } catch {}

@@ -77,7 +77,7 @@ function setup(lang = 'zh') {
 test('hints live in HTML title attributes and hover does not open any popup', () => {
   const s = setup();
   assert.match(s.socialLink.title, /Gmail.*按住拖曳/);
-  assert.match(s.music.title, /Spotify.*Ctrl＋右鍵切換 YouTube Music/);
+  assert.match(s.music.title, /Spotify.*Ctrl＋右鍵切換 YT Music/);
   assert.match(s.graph.title, /GeoGebra.*Ctrl＋右鍵切換 Desmos/);
   assert.match(s.club.title, /帳號：sample-account；密碼：sample-password/);
 
@@ -88,7 +88,7 @@ test('hints live in HTML title attributes and hover does not open any popup', ()
 
   s.setLang('en');
   assert.match(s.socialLink.title, /Gmail \(hold & drag to reorder\)/);
-  assert.match(s.music.title, /Spotify \(Ctrl \+ right-click to switch to YouTube Music\)/);
+  assert.match(s.music.title, /Spotify \(Ctrl \+ right-click to switch to YT Music\)/);
   assert.match(s.club.title, /Account: sample-account; Password: sample-password/);
 });
 
@@ -99,7 +99,8 @@ test('music and calculator switch via Ctrl-right-click, Alt+S, or touch button a
   assert.ok(prevented && stopped);
   assert.equal(s.music.href, 'https://music.youtube.com/');
   assert.equal(s.store.get('scheduleMusicServiceV1'), 'youtube');
-  assert.match(s.music.title, /YouTube Music.*Spotify/);
+  assert.equal(s.music.label.textContent, 'YT Music');
+  assert.match(s.music.title, /YT Music.*Spotify/);
 
   s.music.dataset.googleAccountOriginalHref = 'https://music.youtube.com/';
   s.music.action.onclick();
@@ -146,12 +147,14 @@ test('clipboard failure reports manual copy without claiming success', async () 
   assert.doesNotMatch(s.status.textContent, /已複製/);
 });
 
-test('all social icon SVGs use brand colors instead of monochrome #263b4a', () => {
+test('all social icon SVGs use unified 64x64 colored rounded-square badge style', () => {
   const dir = path.join(__dirname, '../assets/social-icons');
   const svgs = fs.readdirSync(dir).filter(name => name.endsWith('.svg'));
   assert.equal(svgs.length, 18);
   for (const file of svgs) {
     const svg = fs.readFileSync(path.join(dir, file), 'utf8');
     assert.doesNotMatch(svg, /#263b4a/i, `${file} still uses monochrome fill`);
+    assert.match(svg, /viewBox="0 0 64 64"/, `${file} should share unified 64x64 badge viewBox`);
+    assert.match(svg, /rx="14"/, `${file} should have rounded-square badge frame`);
   }
 });

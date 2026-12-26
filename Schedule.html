@@ -1270,8 +1270,8 @@ a.schedule-link-hidden {
 }
 
 .focus-mode-option {
-    min-height: 92px;
-    padding: 13px 10px;
+    min-height: 54px;
+    padding: 12px 10px;
     border: 1px solid #cbd1dc;
     border-radius: 14px;
     background: white;
@@ -2312,31 +2312,26 @@ body.focus-mode-active {
              tabindex="-1"
              hidden>
         <div class="focus-config-dialog__header">
-            <h2 id="focus-config-title">專注模式</h2>
-            <button id="focus-config-close" class="focus-config-close" type="button" aria-label="關閉">×</button>
+            <h2 id="focus-config-title" title="暫時隱藏首頁內容，只留下你需要的畫面。按 Esc 可隨時退出。">專注模式</h2>
+            <button id="focus-config-close" class="focus-config-close" type="button" aria-label="關閉" title="關閉">×</button>
         </div>
-        <p class="focus-config-description">暫時隱藏首頁內容，只留下你需要的畫面。按 Esc 可隨時退出。</p>
 
         <div class="focus-mode-options" role="group" aria-label="選擇專注模式">
-            <button class="focus-mode-option" type="button" data-focus-mode="black">
+            <button class="focus-mode-option" type="button" data-focus-mode="black" title="畫面保持全黑">
                 <strong>關燈模式</strong>
-                <small>畫面保持全黑</small>
             </button>
-            <button class="focus-mode-option" type="button" data-focus-mode="clock">
+            <button class="focus-mode-option" type="button" data-focus-mode="clock" title="只顯示目前時間與日期">
                 <strong>時鐘模式</strong>
-                <small>只顯示目前時間與日期</small>
             </button>
-            <button class="focus-mode-option" type="button" data-focus-mode="slideshow">
+            <button class="focus-mode-option" type="button" data-focus-mode="slideshow" title="依序顯示下方的圖片連結">
                 <strong>圖片輪播</strong>
-                <small>依序顯示下方的圖片連結</small>
             </button>
         </div>
 
         <div class="focus-image-settings">
-            <h3>圖片輪播設定</h3>
-            <p class="focus-image-help">每行貼上一個圖片網址；修改後會自動儲存。</p>
-            <label for="focus-image-urls">圖片連結</label>
-            <textarea id="focus-image-urls" spellcheck="false" placeholder="https://example.com/image-1.jpg&#10;https://example.com/image-2.jpg"></textarea>
+            <h3 title="每行貼上一個圖片網址；修改後會自動儲存。">圖片輪播設定</h3>
+            <label for="focus-image-urls" title="每行貼上一個圖片網址；修改後會自動儲存。">圖片連結</label>
+            <textarea id="focus-image-urls" spellcheck="false" title="每行貼上一個圖片網址；修改後會自動儲存。" placeholder="https://example.com/image-1.jpg&#10;https://example.com/image-2.jpg"></textarea>
             <div class="focus-interval-row">
                 <label for="focus-image-interval">每張圖片顯示秒數</label>
                 <input id="focus-image-interval" type="number" inputmode="numeric" min="3" max="3600" step="1" value="15">
@@ -2371,45 +2366,39 @@ body.focus-mode-active {
              aria-labelledby="google-account-title"
              tabindex="-1"
              hidden>
-        <h2 id="google-account-title">設定</h2>
-        <p class="google-account-panel__intro">管理 Google 帳號、頁面桌布、自訂連結與 iPhone 主畫面捷徑。</p>
+        <h2 id="google-account-title" title="管理 Google 帳號、頁面桌布、自訂連結與 iPhone 主畫面捷徑。">設定</h2>
 
         <section class="settings-card" aria-labelledby="schedule-language-title">
-            <h3 id="schedule-language-title">顯示語言</h3>
-            <p class="settings-card__description">第一次使用時會跟隨裝置語言（非中文一律使用英文）；手動選擇後，Schedule 與 Games 都會沿用上次的選擇。</p>
-            <div class="schedule-language-options" role="group" aria-label="顯示語言">
+            <h3 id="schedule-language-title" title="第一次使用時會跟隨裝置語言（非中文一律使用英文）；手動選擇後，Schedule 與 Games 都會沿用上次的選擇。">顯示語言</h3>
+            <div class="schedule-language-options" role="group" aria-label="顯示語言" title="第一次使用時會跟隨裝置語言（非中文一律使用英文）；手動選擇後，Schedule 與 Games 都會沿用上次的選擇。">
                 <button class="schedule-language-option" type="button" data-schedule-language="zh" aria-pressed="false">中文</button>
                 <button class="schedule-language-option" type="button" data-schedule-language="en" aria-pressed="false">English</button>
             </div>
         </section>
 
         <section class="settings-card" aria-labelledby="sticky-opacity-title">
-            <h3 id="sticky-opacity-title">便利貼</h3>
-            <p class="settings-card__description">調整所有便利貼的背景透明度；文字與工具列會保持清楚。</p>
-            <label class="sticky-opacity-control" for="sticky-background-opacity">
+            <h3 id="sticky-opacity-title" title="調整所有便利貼的背景透明度；文字與工具列會保持清楚。">便利貼</h3>
+            <label class="sticky-opacity-control" for="sticky-background-opacity" title="調整所有便利貼的背景透明度；文字與工具列會保持清楚。">
                 <span>背景透明度</span>
                 <output id="sticky-background-opacity-value" for="sticky-background-opacity">100%</output>
                 <input id="sticky-background-opacity" type="range" min="20" max="100" step="5" value="100">
             </label>
         </section>
 
-        <form id="google-account-form" class="settings-card">
-            <h3>Google 帳號</h3>
-            <p class="settings-card__description">
-                從下拉選單選擇帳號；右鍵九宮格可一次指定其中全部 Google 連結，Ctrl＋右鍵則可微調單一連結。普通右鍵仍會顯示瀏覽器選單。
-            </p>
+        <form id="google-account-form" class="settings-card" title="變更會自動儲存。">
+            <h3 title="從下拉選單選擇帳號；右鍵九宮格可一次指定其中全部 Google 連結，Ctrl＋右鍵則可微調單一連結。普通右鍵仍會顯示瀏覽器選單。">Google 帳號</h3>
 
-            <label for="google-account-profile-select">選擇帳號</label>
-            <select id="google-account-profile-select" aria-label="使用指定的 Google 帳號">
+            <label for="google-account-profile-select" title="從下拉選單選擇帳號；右鍵九宮格可一次指定其中全部 Google 連結，Ctrl＋右鍵則可微調單一連結。普通右鍵仍會顯示瀏覽器選單。">選擇帳號</label>
+            <select id="google-account-profile-select" aria-label="使用指定的 Google 帳號" title="從下拉選單選擇帳號；右鍵九宮格可一次指定其中全部 Google 連結，Ctrl＋右鍵則可微調單一連結。普通右鍵仍會顯示瀏覽器選單。">
                 <option value="0">瀏覽器預設帳號</option>
             </select>
 
-            <label for="google-account-profiles">固定 Google 帳號（選填）</label>
+            <label for="google-account-profiles" title="每個帳號依序貼上「名稱、電子郵件」，帳號之間空一行。直接從 Google 貼上時，個人資料圖片與開啟新分頁等介面文字會自動移除；沒有名稱時使用 @ 前面的文字。">固定 Google 帳號（選填）</label>
             <textarea id="google-account-profiles"
                       rows="4"
                       spellcheck="false"
+                      title="每個帳號依序貼上「名稱、電子郵件」，帳號之間空一行。直接從 Google 貼上時，個人資料圖片與開啟新分頁等介面文字會自動移除；沒有名稱時使用 @ 前面的文字。"
                       placeholder="個人帳號&#10;userB@gmail.com&#10;&#10;學校帳號&#10;school@example.com"></textarea>
-            <p class="settings-card__description">每個帳號依序貼上「名稱、電子郵件」，帳號之間空一行。直接從 Google 貼上時，個人資料圖片與開啟新分頁等介面文字會自動移除；沒有名稱時使用 @ 前面的文字。</p>
 
             <div class="google-account-panel__or" aria-hidden="true">或者</div>
 
@@ -2422,17 +2411,15 @@ body.focus-mode-active {
                    placeholder="例如：https://mail.google.com/mail/u/0/#inbox">
 
             <p id="google-account-status" class="google-account-status" role="status" aria-live="polite"></p>
-            <p class="settings-card__description">變更會自動儲存。</p>
         </form>
 
         <details class="settings-disclosure">
-        <summary>頁面桌布</summary>
+        <summary title="從手機相簿或裝置中選擇圖片；桌布只會儲存在目前的瀏覽器。">頁面桌布</summary>
         <section class="settings-card" aria-labelledby="wallpaper-settings-title">
             <h3 id="wallpaper-settings-title">頁面桌布</h3>
-            <p class="settings-card__description">從手機相簿或裝置中選擇圖片；桌布只會儲存在目前的瀏覽器。</p>
-            <div id="wallpaper-preview" class="wallpaper-preview" aria-label="目前桌布預覽"></div>
+            <div id="wallpaper-preview" class="wallpaper-preview" aria-label="目前桌布預覽" title="從手機相簿或裝置中選擇圖片；桌布只會儲存在目前的瀏覽器。"></div>
             <div class="wallpaper-controls">
-                <label class="wallpaper-picker" for="wallpaper-file">選擇圖片</label>
+                <label class="wallpaper-picker" for="wallpaper-file" title="從手機相簿或裝置中選擇圖片；桌布只會儲存在目前的瀏覽器。">選擇圖片</label>
                 <input id="wallpaper-file" class="wallpaper-file-input" type="file" accept="image/*">
                 <button id="wallpaper-reset" class="wallpaper-reset" type="button">恢復預設</button>
             </div>
@@ -2441,16 +2428,13 @@ body.focus-mode-active {
         </details>
 
         <details class="settings-disclosure">
-        <summary>圖片與連結</summary>
+        <summary title="可修改原有連結的名稱、網址與圖片，也能在指定分類新增自己的連結。">圖片與連結</summary>
         <form id="schedule-link-form" class="settings-card" aria-labelledby="link-editor-title">
             <h3 id="link-editor-title">圖片與連結</h3>
-            <p class="settings-card__description">
-                可修改原有連結的名稱、網址與圖片，也能在指定分類新增自己的連結。
-            </p>
 
             <div class="link-editor-grid">
                 <div class="full-width">
-                    <label for="link-editor-target">要編輯的項目</label>
+                    <label for="link-editor-target" title="可修改原有連結的名稱、網址與圖片，也能在指定分類新增自己的連結。">要編輯的項目</label>
                     <select id="link-editor-target">
                         <option value="new">＋ 新增連結</option>
                     </select>
@@ -2492,13 +2476,10 @@ body.focus-mode-active {
         </details>
 
         <details class="settings-disclosure">
-        <summary>社群側欄</summary>
+        <summary title="在設定中選擇常見服務即可加入側邊欄，再點一下即可移除。">社群側欄</summary>
         <form id="social-sidebar-form" class="settings-card" aria-labelledby="social-sidebar-title">
             <h3 id="social-sidebar-title">社群側欄</h3>
-            <p class="settings-card__description">
-                在設定中選擇常見服務即可加入側邊欄，再點一下即可移除。
-            </p>
-            <div id="social-catalog" class="social-catalog" aria-label="常見社群服務"></div>
+            <div id="social-catalog" class="social-catalog" aria-label="常見社群服務" title="在設定中選擇常見服務即可加入側邊欄，再點一下即可移除。"></div>
 
             <div class="social-editor-grid">
                 <div class="full-width">
@@ -2519,18 +2500,15 @@ body.focus-mode-active {
         </details>
 
         <details class="settings-disclosure">
-        <summary>連結可用性</summary>
+        <summary title="只在你按下「檢查一次」時測試。連續兩次明確失敗的連結可自動隱藏；逾時或網站拒絕瀏覽器檢查時會保留顯示。">連結可用性</summary>
         <section id="schedule-link-checker" class="settings-card" aria-labelledby="link-check-title">
             <h3 id="link-check-title">連結可用性</h3>
-            <p class="settings-card__description">
-                只在你按下「檢查一次」時測試。連續兩次明確失敗的連結可自動隱藏；逾時或網站拒絕瀏覽器檢查時會保留顯示。
-            </p>
-            <label class="link-check-option" for="link-check-auto-hide">
+            <label class="link-check-option" for="link-check-auto-hide" title="只在你按下「檢查一次」時測試。連續兩次明確失敗的連結可自動隱藏；逾時或網站拒絕瀏覽器檢查時會保留顯示。">
                 <input id="link-check-auto-hide" type="checkbox" checked>
                 <span>檢查後自動隱藏確認失敗的連結</span>
             </label>
             <div class="link-check-actions">
-                <button id="link-check-run" class="link-check-run" type="button">檢查一次</button>
+                <button id="link-check-run" class="link-check-run" type="button" title="只在你按下「檢查一次」時測試。連續兩次明確失敗的連結可自動隱藏；逾時或網站拒絕瀏覽器檢查時會保留顯示。">檢查一次</button>
             </div>
             <p id="link-check-status" class="link-check-status" role="status" aria-live="polite">尚未開始檢查。</p>
             <ul id="link-check-results" class="link-check-results" aria-label="本次檢查結果"></ul>
@@ -2708,7 +2686,8 @@ body.focus-mode-active {
                 ['按 Esc 或雙擊畫面退出', 'Press Esc or double-click to exit'],
                 ['請先輸入至少一個有效的圖片連結。', 'Enter at least one valid image URL first.'],
                 ['設定已自動儲存。', 'Settings saved automatically.'],
-                ['圖片暫時無法載入，稍後會再試一次。', 'Images could not be loaded. The slideshow will try again shortly.']
+                ['圖片暫時無法載入，稍後會再試一次。', 'Images could not be loaded. The slideshow will try again shortly.'],
+                ['Google 應用程式（右鍵可指定帳號）', 'Google Apps (right-click to choose account)']
             ]);
             const textState = new WeakMap();
             const attributeState = new WeakMap();
@@ -5364,6 +5343,14 @@ body.focus-mode-active {
                     const launcherButton = document.getElementById("launcher-button");
                     const launcherMenu   = document.getElementById("launcher-menu");
                     const grid           = document.getElementById("launcher-grid");
+                    const updateLauncherTitle = () => {
+                        if (!launcherButton) return;
+                        launcherButton.title = window.ScheduleLanguage?.getLanguage?.() === 'en'
+                            ? 'Google Apps (right-click to choose account)'
+                            : 'Google 應用程式（右鍵可指定帳號）';
+                    };
+                    updateLauncherTitle();
+                    document.addEventListener('schedule:language-changed', updateLauncherTitle);
 
                     function showMenu() {
                         launcherMenu.style.display = "block";
@@ -5441,8 +5428,8 @@ body.focus-mode-active {
         });
     </script>
     <div class="social-sidebar">
-        <a href="https://mail.google.com/" target="_blank" title="Gmali"><img src="assets/social-icons/gmail.svg"></a>
-        <a href="https://www.facebook.com" target="_blank" title="Facebook"><img src="assets/social-icons/facebook.svg"></a>
+        <a href="https://mail.google.com/" target="_blank" title="Gmail"><img src="assets/social-icons/gmail.svg" alt="Gmail"></a>
+        <a href="https://www.facebook.com" target="_blank" title="Facebook"><img src="assets/social-icons/facebook.svg" alt="Facebook"></a>
         <a href="https://www.instagram.com" target="_blank" title="Instagram"><img src="assets/social-icons/instagram.svg" alt="Instagram"></a>
         <a href="https://twitter.com" target="_blank" title="X (Twitter)"><img src="assets/social-icons/x.svg" alt="X"></a>
         <a href="https://www.reddit.com" target="_blank" title="Reddit"><img src="assets/social-icons/reddit.svg" alt="Reddit"></a>
@@ -6026,7 +6013,6 @@ body.focus-mode-active {
         })();
     </script>
 
-    <p class="mobile-dashboard-hint">點一下分類即可展開或收合連結</p>
     <div class="table-wrapper">
         <table cellpadding="8" class="scale-table">
             <tr>
@@ -6049,7 +6035,7 @@ body.focus-mode-active {
                     <span class="section-title">APP</span><br>
                     <a href="https://translate.google.com" class="link-logo" title="Google Translate - Translation Tool">Translate</a><br>
                   
-                    <a id="music-service-link" href="https://open.spotify.com/" title="Spotify"><img src="https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png" class="icon-img" alt=""><span>Spotify</span></a><br>
+                    <a id="music-service-link" href="https://open.spotify.com/" title="Spotify"><img src="assets/social-icons/spotify.svg" class="icon-img" alt=""><span>Spotify</span></a><br>
                     <a href="單字卡.html" title="Flashcard - Vocabulary Learning Cards"><img src="https://www.svgrepo.com/show/335618/quiz-submissions.svg" class="icon-img">Flashcard</a><br>
                     <a href="文章寫作.html" title="Article - Article Writing Tool"><img src="https://cdn-icons-png.flaticon.com/512/11170/11170760.png" class="icon-img">Article</a><br>
 
